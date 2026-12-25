@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Louis Scarfone, ingénieur full stack IA à Bordeaux</title>
+<meta name="description" content="Portfolio de Louis Scarfone, ingénieur full stack IA spécialisé en agentic engineering. Une île flottante en 3D à explorer, et une version classique.">
+<meta name="theme-color" content="#0E2B30">
+<meta property="og:title" content="Louis Scarfone, ingénieur full stack IA">
+<meta property="og:description" content="Explorez l'île-atelier de Louis Scarfone et de ses agents IA.">
+<meta property="og:image" content="https://d1olmvoet3matb.cloudfront.net/BFpf8KJm5T/images/71159df5e003cf24.jpeg">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{encre:'#0E2B30',petrole:'#17454C',menthe:'#D3EADF',brume:'#F1F7F3',ciel:'#BFE0DC',safran:'#FFB92E',vermillon:'#E8482C',brique:'#B23419'},fontFamily:{display:['Anybody','Impact','sans-serif'],sans:['"Atkinson Hyperlegible Next"','system-ui','sans-serif']}}}};
+</script>
+</head>
+<body class="bg-brume text-encre font-sans antialiased">
+
+<section id="jeu" aria-label="Île à explorer en 3D">
+<style>
+html:not([data-mode=classique]){overflow:hidden}
+html:not([data-mode=classique]) #classique{display:none}
+html[data-mode=classique] #jeu{display:none}
+html[data-sans3d] [data-vers=jeu]{display:none!important}
+#jeu{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(180deg,#5FAFBD,#BFE0D6 55%,#FFE3BC);color:#F1F7F3;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;--e:cubic-bezier(.16,1,.3,1)}
+#jeu [hidden]{display:none!important}
+#jeu button,#jeu a{-webkit-tap-highlight-color:transparent}
+#jeu :focus-visible{outline:3px solid #FFB92E;outline-offset:3px}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px!important}
+#scene:active{cursor:grabbing}
+#jeu .dis{font-family:'Anybody','Impact',sans-serif}
+
+#charge{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:space-between;padding:max(22px,env(safe-area-inset-top)) clamp(18px,4vw,56px) max(22px,env(safe-area-inset-bottom));color:#0E2B30;background:radial-gradient(60vw 60vw at 78% 22%,#FFF1D2 0 12%,#FFD79a88 26%,transparent 60%),linear-gradient(180deg,#74BAC2,#C9E5D8 48%,#FFE0B4 82%,#FFF1DC)}
+#charge .nom{margin:0;font-weight:900;line-height:.86;font-size:min(11.4vw,25vh);letter-spacing:-.03em;font-stretch:50%;transition:font-stretch .7s var(--e);text-transform:uppercase}
+#charge .nom span{display:block}
+#charge .haut{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;font-size:17px}
+#charge .bas{display:grid;gap:14px}
+#charge .jauge{height:10px;border-radius:9px;background:#0E2B3022;overflow:hidden}
+#charge .jauge i{display:block;height:100%;width:100%;border-radius:9px;background:#E8482C;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .5s var(--e)}
+#charge .ligne{display:flex;justify-content:space-between;font-size:17px}
+#charge.fini{animation:partir 1.1s var(--e) forwards;pointer-events:none}
+@keyframes partir{to{opacity:0;transform:scale(1.06)}}
+
+#titre{position:absolute;left:clamp(18px,4vw,60px);right:18px;bottom:max(5vh,30px);z-index:6;color:#0E2B30;pointer-events:none;margin:0}
+#titre b{display:block;overflow:hidden;font-weight:900;font-stretch:118%;letter-spacing:-.04em;line-height:.84;font-size:min(14vw,29vh)}
+#titre b span{display:block;animation:monter 1.5s var(--e) both}
+#titre b+b span{animation-delay:.14s}
+#titre p{margin:1.2vh 0 0;font-size:clamp(18px,2vw,27px);animation:venir 1.2s .7s var(--e) both}
+#titre.sort{animation:sortir .8s var(--e) forwards}
+@keyframes monter{from{transform:translateY(105%)}to{transform:none}}
+@keyframes venir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes sortir{to{opacity:0;transform:translateY(24px)}}
+
+.hud{position:absolute;z-index:12}
+#barre{top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#barre>*{pointer-events:auto}
+.outils{display:flex;gap:8px}
+.pil{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;min-width:46px;padding:0 16px;border:0;border-radius:23px;background:#0E2B30E6;color:#F1F7F3;font:600 16px/1 'Atkinson Hyperlegible Next',system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .35s var(--e),background-color .2s}
+.pil:hover{background:#17454C;transform:translateY(-2px)}
+.pil:active{transform:scale(.96)}
+.pil.rond{padding:0;width:46px}
+#etat{cursor:default;gap:12px}
+#etat:hover{transform:none;background:#0E2B30E6}
+#etat .dis{font-weight:800;font-stretch:110%;letter-spacing:-.01em}
+#etat em{font-style:normal;color:#FFCF70;font-variant-numeric:tabular-nums}
+#passer{position:absolute;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:13}
+
+#invite{left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;border:0;cursor:pointer;padding:10px 24px 10px 10px;border-radius:34px;background:#FFB92E;color:#0E2B30;text-align:left;box-shadow:0 12px 34px #0E2B3055;font-family:inherit;max-width:calc(100vw - 32px)}
+#invite.pop{animation:pop .7s var(--e)}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(34px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+#invite kbd{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:24px;background:#0E2B30;color:#FFCF70;font:800 20px/1 'Anybody',sans-serif}
+#invite span{display:block;font-size:15px;line-height:1.25}
+#invite strong{display:block;font:800 20px/1.1 'Anybody',sans-serif;font-stretch:108%}
+#invite:hover kbd{transform:rotate(-8deg) scale(1.06)}
+#invite kbd{transition:transform .4s var(--e)}
+
+#aide{left:50%;bottom:112px;transform:translateX(-50%);display:flex;gap:22px;padding:14px 22px;border-radius:22px;background:#0E2B30E6;font-size:16px;white-space:nowrap;animation:venirC .9s var(--e)}
+@keyframes venirC{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%)}}
+#aide div{display:grid;gap:3px}
+#aide b{color:#FFCF70;font-weight:700}
+#aide .tact{display:none}
+#toast{left:50%;top:78px;transform:translateX(-50%);padding:13px 22px;border-radius:24px;background:#F1F7F3;color:#0E2B30;font-size:17px;font-weight:600;box-shadow:0 10px 30px #0E2B3040;text-align:center;max-width:calc(100vw - 40px);width:max-content;pointer-events:none;animation:venirC .7s var(--e)}
+#bulle{left:0;top:0;padding:8px 14px;border-radius:16px 16px 16px 4px;background:#F1F7F3;color:#0E2B30;font-size:16px;font-weight:600;white-space:nowrap;pointer-events:none;will-change:transform}
+
+#carte{left:14px;bottom:max(14px,env(safe-area-inset-bottom));width:190px}
+#plan{position:relative;width:100%;aspect-ratio:1}
+#plan canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 14px #0E2B3055)}
+#plan button{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:0;padding:0;background:none;cursor:pointer}
+#plan button::before{content:'';position:absolute;inset:6px;border-radius:50%;background:#F1F7F3;border:3px solid #0E2B30;transition:transform .3s var(--e),background-color .3s}
+#plan button.vu::before{background:#FFB92E}
+#plan button:hover::before,#plan button:focus-visible::before{transform:scale(1.4)}
+#plan button span{position:absolute;left:50%;bottom:27px;transform:translateX(-30%);padding:6px 11px;border-radius:12px;background:#0E2B30;color:#F1F7F3;font-size:15px;white-space:nowrap;visibility:hidden;pointer-events:none;z-index:3}
+#plan button:hover span,#plan button:focus-visible span{visibility:visible}
+#moi{position:absolute;width:0;height:0;left:0;top:0;pointer-events:none;z-index:2}
+#moi::before{content:'';position:absolute;left:-7px;top:-9px;border:7px solid transparent;border-top:0;border-bottom:16px solid #E8482C;filter:drop-shadow(0 0 2px #fff)}
+#liste,#carte .fc{display:none}
+
+#panneau{position:absolute;z-index:20;top:14px;right:14px;bottom:14px;width:clamp(340px,43vw,590px);border-radius:28px;background:#F1F7F3;color:#0E2B30;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px #0E2B3066;animation:glisse .95s var(--e);user-select:text;-webkit-user-select:text;touch-action:auto}
+@keyframes glisse{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+#panneau .x{position:absolute;top:14px;right:14px;z-index:4;width:46px;height:46px;border-radius:50%;border:0;background:#0E2B30;color:#F1F7F3;font-size:18px;cursor:pointer;transition:transform .4s var(--e)}
+#panneau .x:hover{transform:rotate(90deg)}
+#panneau article{overflow-y:auto;overscroll-behavior:contain;padding:28px clamp(20px,2.6vw,36px) 32px;font-size:17px;line-height:1.5;flex:1;scrollbar-width:thin;scrollbar-color:#17454C55 transparent}
+#panneau h2{margin:0 60px 14px 0;font:850 clamp(28px,2.9vw,42px)/.98 'Anybody',sans-serif;font-stretch:112%;letter-spacing:-.035em}
+#panneau h3{margin:24px 0 8px;font:800 19px/1.15 'Anybody',sans-serif;font-stretch:106%}
+#panneau p{margin:0 0 12px}
+#panneau .gros{font-size:20px;line-height:1.4}
+#panneau ul{list-style:none;margin:0;padding:0}
+.faits{display:grid;gap:0}
+.faits li{padding:11px 0;border-top:1.5px solid #0E2B3022}
+.faits b{font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.bt{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:24px;border:0;background:#0E2B30;color:#F1F7F3;font:650 17px/1.15 'Atkinson Hyperlegible Next',sans-serif;text-decoration:none;cursor:pointer;transition:transform .35s var(--e),background-color .25s}
+.bt:hover{transform:translateY(-3px);background:#17454C}
+.bt:active{transform:scale(.97)}
+.bt.or{background:#FFB92E;color:#0E2B30}.bt.or:hover{background:#FFCB5E}
+.bt.cl{background:#D3EADF;color:#0E2B30}.bt.cl:hover{background:#BFE0D2}
+.onglets{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 16px}
+.onglets button{min-height:42px;padding:6px 15px;border-radius:21px;border:0;background:#D3EADF;color:#0E2B30;font:600 16px/1.1 'Atkinson Hyperlegible Next',sans-serif;cursor:pointer;transition:background-color .2s,transform .3s var(--e)}
+.onglets button:hover{transform:translateY(-2px)}
+.onglets button[aria-pressed=true]{background:#0E2B30;color:#FFCF70}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+.duo li{padding:9px 0;border-top:1.5px solid #0E2B3022;line-height:1.32}
+.duo small{display:block;font-size:15px;color:#3B5A5E}
+.port{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:22px;align-items:end;margin-bottom:18px}
+.port img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:46% 54% 42% 58%/38% 40% 60% 62%;background:#BFE0DC;animation:flotte 7s ease-in-out infinite alternate}
+@keyframes flotte{to{transform:translateY(-7px) rotate(-1.4deg)}}
+.mis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 4px}
+.mis button{border:0;border-radius:20px;background:#0E2B30;color:#F1F7F3;padding:18px 8px 15px;font:650 17px/1.1 'Atkinson Hyperlegible Next',sans-serif;cursor:pointer;display:grid;gap:11px;justify-items:center;transition:transform .4s var(--e),background-color .25s,color .25s}
+.mis i{font-size:27px;color:#FFB92E;transition:transform .5s var(--e),color .25s}
+.mis button:hover{transform:translateY(-5px);background:#FFB92E;color:#0E2B30}.mis button:hover i{transform:scale(1.18) rotate(-6deg);color:#0E2B30}
+.champ{display:flex;gap:8px;margin:12px 0 10px}
+.champ input{flex:1;min-width:0;min-height:50px;padding:0 18px;border-radius:25px;border:2px solid #0E2B30;background:#fff;color:#0E2B30;font:500 17px 'Atkinson Hyperlegible Next',sans-serif}
+#apercu{width:100%;aspect-ratio:16/10;border-radius:16px;background:#D3EADF;display:block;margin:12px 0}
+.note{font-size:15px;color:#3B5A5E}
+.contact a,.contact button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;padding:15px 2px;border:0;border-top:1.5px solid #0E2B3022;background:none;color:#0E2B30;text-align:left;text-decoration:none;font:650 18px/1.2 'Atkinson Hyperlegible Next',sans-serif;cursor:pointer;overflow-wrap:anywhere;transition:transform .4s var(--e),color .2s}
+.contact a:hover,.contact button:hover{transform:translateX(8px);color:#B23419}
+
+#mission{left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(700px,calc(100vw - 28px));padding:18px 24px 20px;border-radius:26px;background:#F1F7F3;color:#0E2B30;animation:venirC .8s var(--e)}
+#mission ol{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;list-style:none;margin:0 0 13px;padding:0}
+#mission ol li{font-size:15px;font-weight:600;color:#5B777A;border-top:5px solid #0E2B3022;padding-top:7px;transition:color .3s,border-color .4s}
+#mission ol li.ok{border-color:#E8482C;color:#0E2B30}
+#mission p{margin:0;font:750 clamp(19px,2.2vw,25px)/1.2 'Anybody',sans-serif}
+#fin{left:50%;bottom:9vh;transform:translateX(-50%);text-align:center;width:min(800px,calc(100vw - 32px));animation:venirC 1.4s var(--e)}
+#fin h2{margin:0 0 10px;font:900 clamp(38px,7.4vw,96px)/.9 'Anybody',sans-serif;font-stretch:122%;letter-spacing:-.045em;text-shadow:0 4px 34px #06141F}
+#fin p{margin:0 0 20px;font-size:20px;text-shadow:0 2px 14px #06141F}
+#fin .act{justify-content:center}
+#joy{left:26px;bottom:max(30px,env(safe-area-inset-bottom));width:126px;height:126px;border-radius:50%;background:#0E2B3055;border:2px solid #F1F7F388;touch-action:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#F1F7F3;box-shadow:0 5px 14px #0E2B3055}
+#saut{right:26px;bottom:max(46px,env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;font-size:22px;display:none}
+#voile{position:absolute;inset:0;z-index:18;pointer-events:none;background:radial-gradient(circle at 30% 40%,#fff,#FFF1DC 50%,#CFE6DC)}
+@media (pointer:coarse){#joy,#saut.pil{display:block}#saut.pil{display:grid}#aide .clav{display:none}#aide .tact{display:grid}#aide{bottom:184px;white-space:normal;width:calc(100vw - 40px);max-width:400px;justify-content:center;text-align:center}#invite{bottom:max(182px,calc(env(safe-area-inset-bottom) + 172px))}#invite kbd{font-size:0}#invite kbd::before{content:'\f061';font:900 19px 'Font Awesome 6 Free'}}
+@media (pointer:coarse) and (max-height:520px){#invite{bottom:16px}#aide{bottom:92px}#joy{width:108px;height:108px}}
+.lieu-ouvert #joy,.lieu-ouvert #saut,.lieu-ouvert #invite,.lieu-ouvert #carte,.lieu-ouvert #aide,.lieu-ouvert #bulle{display:none!important}
+#btn-carte{display:none}
+@media (max-width:899px),(max-height:560px){
+#btn-carte{display:inline-flex}
+#carte{display:none}
+#carte.ouvert{display:block;z-index:19;left:10px;right:10px;top:72px;bottom:10px;width:auto;margin:auto;max-width:480px;max-height:720px;border-radius:26px;background:#F1F7F3;color:#0E2B30;padding:16px;overflow:auto;touch-action:auto;animation:venir .7s var(--e)}
+#carte.ouvert #plan{width:min(100%,38vh);margin:0 auto}
+#carte.ouvert #plan button span{display:none}
+#carte.ouvert #liste{display:grid}
+#carte.ouvert .fc{display:block;position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:#0E2B30;color:#fff;z-index:4}
+#liste button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;border:0;border-top:1.5px solid #0E2B3022;background:none;color:#0E2B30;font:600 17px 'Atkinson Hyperlegible Next',sans-serif;text-align:left}
+#liste i{color:#E8482C;visibility:hidden}#liste .vu i{visibility:visible}
+#etat .long,.pil .long{display:none}
+}
+@media (max-width:899px) and (orientation:portrait){
+#panneau{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:min(60dvh,640px);border-radius:26px;animation-name:leve}
+#panneau article{padding:24px 20px 28px}
+#titre b{font-size:18.4vw;font-stretch:88%}
+#charge .nom{font-size:11.6vw;transform:scaleY(1.7);transform-origin:0 100%}
+#mission ol li{font-size:0;padding-top:0}
+}
+@keyframes leve{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:none}}
+@media (max-width:480px){.duo{grid-template-columns:1fr}.pil{padding:0 13px}.outils{gap:6px}.mis button{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#jeu *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+<noscript><style>#jeu{display:none!important}html{overflow:auto!important}#classique{display:block!important}</style></noscript>
+
+<canvas id="scene" tabindex="0" aria-label="Île en 3D. Flèches, ZQSD ou WASD pour marcher, E pour entrer dans un lieu."></canvas>
+
+<h1 id="titre" class="dis" hidden=""><b><span>Louis</span></b><b><span>Scarfone</span></b><p style="font-family:'Atkinson Hyperlegible Next',sans-serif;font-weight:600">Ingénieur full stack IA, région bordelaise</p></h1>
+
+<div id="barre" class="hud">
+  <div id="etat" class="pil" hidden=""><span class="dis">Louis Scarfone</span><em><span id="nb">0</span>/8<span class="long"> lieux</span></em></div>
+  <span></span>
+  <div class="outils">
+    <button id="btn-son" class="pil rond" type="button" aria-pressed="false" aria-label="Activer le son" hidden=""><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
+    <button id="btn-carte" class="pil rond" type="button" aria-label="Ouvrir la carte" hidden=""><i class="fa-solid fa-map" aria-hidden="true"></i></button>
+    <button class="pil" type="button" data-vers="classique"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span><span class="long">Version </span>classique</span></button>
+  </div>
+</div>
+
+<button id="passer" class="pil" type="button" hidden="">Passer l'introduction</button>
+<div id="aide" class="hud" hidden="">
+  <div class="clav"><b>Marcher</b>ZQSD, WASD ou flèches</div>
+  <div class="clav"><b>Aller quelque part</b>Clic au sol</div>
+  <div class="clav"><b>Tourner la vue</b>Glisser</div>
+  <div class="clav"><b>Sauter</b>Espace</div>
+  <div class="tact"><b>Joystick pour marcher</b>Touchez le sol pour y aller, glissez pour tourner la vue.</div>
+</div>
+<button id="invite" class="hud" type="button" hidden=""><kbd>E</kbd><span><strong id="inv-nom">Le ponton d'arrivée</strong><span id="inv-act">Rencontrer Louis</span></span></button>
+<div id="toast" class="hud" role="status" aria-live="polite" hidden=""></div>
+<div id="bulle" class="hud" aria-hidden="true" hidden="">Bonjour !</div>
+
+<nav id="carte" class="hud" aria-label="Carte de l'île" hidden="">
+  <button class="fc" type="button" aria-label="Fermer la carte"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  <div id="plan"><canvas width="380" height="380" aria-hidden="true"></canvas>
+    <button type="button" data-va="ponton" aria-label="Aller au ponton"><span>Ponton</span></button>
+    <button type="button" data-va="atelier" aria-label="Aller à l'atelier des agents"><span>Atelier des agents</span></button>
+    <button type="button" data-va="fondations" aria-label="Aller aux fondations"><span>Fondations</span></button>
+    <button type="button" data-va="studio" aria-label="Aller au studio Codyz"><span>Studio Codyz</span></button>
+    <button type="button" data-va="amphi" aria-label="Aller à l'amphithéâtre"><span>Amphithéâtre</span></button>
+    <button type="button" data-va="observatoire" aria-label="Aller à l'observatoire"><span>Observatoire</span></button>
+    <button type="button" data-va="parcours" aria-label="Aller au sentier du parcours"><span>Sentier du parcours</span></button>
+    <button type="button" data-va="phare" aria-label="Aller au phare"><span>Phare</span></button>
+    <div id="moi"></div>
+  </div>
+  <div id="liste">
+    <button type="button" data-va="ponton">Le ponton d'arrivée<i class="fa-solid fa-check"></i></button>
+    <button type="button" data-va="atelier">L'atelier des agents<i class="fa-solid fa-check"></i></button>
+    <button type="button" data-va="fondations">Les fondations<i class="fa-solid fa-check"></i></button>
+    <button type="button" data-va="studio">Le studio Codyz<i class="fa-solid fa-check"></i></button>
+    <button type="button" data-va="amphi">L'amphithéâtre<i class="fa-solid fa-check"></i></button>
+    <button type="button" data-va="observatoire">L'observatoire<i class="fa-solid fa-check"></i></button>
+    <button type="button" data-va="parcours">Le sentier du parcours<i class="fa-solid fa-check"></i></button>
+    <button type="button" data-va="phare">Le phare<i class="fa-solid fa-check"></i></button>
+  </div>
+</nav>
+
+<div id="joy" class="hud" aria-hidden="true"><i></i></div>
+<button id="saut" class="hud pil" type="button" aria-label="Sauter"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+
+<aside id="panneau" role="dialog" aria-label="Présentation du lieu" hidden="">
+  <button class="x" type="button" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+
+  <article data-lieu="ponton" hidden="">
+    <div class="port"><img src="https://d1olmvoet3matb.cloudfront.net/BFpf8KJm5T/images/71159df5e003cf24.jpeg" alt="Portrait de Louis Scarfone"><h2 style="margin:0 0 6px;font-size:clamp(30px,3.6vw,52px)">Louis<br>Scarfone</h2></div>
+    <p class="gros">Ingénieur full stack IA. Je conçois des applications complètes, du premier échange avec les utilisateurs à la mise en production, et je les développe avec des agents IA.</p>
+    <ul class="faits">
+      <li><b>Ceva Santé Animale.</b> En alternance, applications d'entreprise et formation des équipes.</li>
+      <li><b>Codyz AI et Codyz Agency.</b> Fondateur.</li>
+      <li><b>EFREI Bordeaux.</b> Master 2 Dev Manager Full Stack.</li>
+      <li><b>Langues.</b> Français 10/10, anglais 7/10, espagnol 4/10.</li>
+      <li><b>Disponible pour</b> un CDI, des missions freelance et des projets clients.</li>
+    </ul>
+    <div class="act"><button class="bt or" type="button" data-ferme="">Explorer l'île</button><button class="bt cl" type="button" data-va="phare">Aller aux contacts</button></div>
+  </article>
+
+  <article data-lieu="atelier" hidden="">
+    <h2>L'atelier des agents</h2>
+    <p class="gros">L'agentic engineering confie le développement à des agents IA, dans un cadre d'ingénierie rigoureux.</p>
+    <h3>Confiez une mission au superviseur</h3>
+    <div class="mis">
+      <button type="button" data-mission="voilier"><i class="fa-solid fa-sailboat" aria-hidden="true"></i>Un voilier</button>
+      <button type="button" data-mission="fusee"><i class="fa-solid fa-rocket" aria-hidden="true"></i>Une fusée</button>
+      <button type="button" data-mission="moulin"><i class="fa-solid fa-fan" aria-hidden="true"></i>Un moulin</button>
+    </div>
+    <h3>Comment je travaille</h3>
+    <ul class="faits">
+      <li><b>La spécification</b> sert de référence à tout le projet.</li>
+      <li><b>Le superviseur</b> découpe le travail et le confie à des agents spécialisés.</li>
+      <li><b>Chaque étape</b> est testée, relue par un agent indépendant, puis validée.</li>
+      <li><b>Je reste responsable</b> de l'architecture, des choix techniques et de la qualité.</li>
+    </ul>
+    <h3>Outils</h3>
+    <p>Claude Code, Codex, MCP, LibreChat, LangChain, Temporal, LM Studio, API d'OpenAI, d'Anthropic, de Google et de xAI.</p>
+  </article>
+
+  <article data-lieu="fondations" hidden="">
+    <h2>Les fondations</h2>
+    <p class="gros">Un socle commun, cinq applications. Une amélioration trouvée dans l'une profite à toutes les autres.</p>
+    <p>Il réunit l'interface, la connexion Microsoft, la gestion des droits, les tests, le déploiement automatisé, la documentation et les règles suivies par les agents IA.</p>
+    <h3>Les cinq applications</h3>
+    <div class="onglets" id="applis">
+      <button type="button" data-app="0" aria-pressed="true">Suivi des temps</button>
+      <button type="button" data-app="1" aria-pressed="false">Événements</button>
+      <button type="button" data-app="2" aria-pressed="false">Tableaux de bord</button>
+      <button type="button" data-app="3" aria-pressed="false">Investissements</button>
+      <button type="button" data-app="4" aria-pressed="false">Budget</button>
+    </div>
+    <div id="app-textes">
+      <p class="gros">Une saisie mensuelle simple et rapide, utilisée par l'ensemble de l'IT.</p>
+      <p class="gros" hidden="">De la demande à l'approbation, avec une décision possible directement depuis Outlook.</p>
+      <p class="gros" hidden="">Un portail multilingue qui rend lisibles les données des équipements d'élevage.</p>
+      <p class="gros" hidden="">Les demandes du groupe et leurs circuits d'approbation, au même endroit.</p>
+      <p class="gros" hidden="">Budget, dépenses et prévisions dans un espace collaboratif en temps réel.</p>
+    </div>
+    <h3>Technologies</h3>
+    <p>React, TypeScript, Node.js, PostgreSQL, Docker, Terraform, GitHub Actions, Azure.</p>
+  </article>
+
+  <article data-lieu="studio" hidden="">
+    <h2>Le studio Codyz</h2>
+    <p class="gros">Codyz AI transforme une description en site web, sous vos yeux. Essayez la machine.</p>
+    <form class="champ" id="machine"><input id="phrase" type="text" maxlength="60" aria-label="Décrivez un site" value="Une boulangerie au feu de bois à Bordeaux" autocomplete="off"><button class="bt or" type="submit">Construire</button></form>
+    <div class="onglets" style="margin:0">
+      <button type="button" data-phrase="Un club de vélo pour rouler le dimanche">Club de vélo</button>
+      <button type="button" data-phrase="Une photographe de portraits">Photographe</button>
+      <button type="button" data-phrase="Une clinique vétérinaire de campagne">Vétérinaire</button>
+    </div>
+    <canvas id="apercu" width="640" height="400" role="img" aria-label="Aperçu du site en construction"></canvas>
+    <p class="note">Démonstration simplifiée. Le vrai produit laisse choisir son modèle d'IA, modifier le site et le publier en un clic.</p>
+    <ul class="faits">
+      <li><b>Conçu et développé seul.</b> Commercialisé depuis avril 2025, avec ses premiers abonnés payants.</li>
+      <li><b>Codyz Agency, 2026.</b> Des applications sur mesure, avec les mêmes méthodes.</li>
+    </ul>
+    <div class="act"><a class="bt" href="https://codyzai.com/" target="_blank" rel="noopener">Ouvrir Codyz AI</a><a class="bt cl" href="https://codyzai.com/agency" target="_blank" rel="noopener">Voir l'agence</a></div>
+  </article>
+
+  <article data-lieu="amphi" hidden="">
+    <h2>L'amphithéâtre</h2>
+    <p class="gros">Chez Ceva, je forme les collaborateurs de l'IT au développement avec des agents IA.</p>
+    <ul class="faits">
+      <li><b>Des formats variés.</b> De la prise en main en une heure à la journée complète. Je conçois les supports.</li>
+      <li><b>Des démonstrations régulières.</b> Co-animées avec les équipes IT du groupe dans le monde, y compris en anglais.</li>
+      <li><b>Un accompagnement quotidien.</b> Collègues, alternants et consultant, jusqu'à leur autonomie.</li>
+    </ul>
+    <h3>Ce que les participants apprennent</h3>
+    <ul class="duo"><li>Cadrer un besoin</li><li>Rédiger une spécification</li><li>Formuler une demande</li><li>Organiser le travail des agents</li><li>Vérifier le résultat</li></ul>
+  </article>
+
+  <article data-lieu="observatoire" hidden="">
+    <h2>L'observatoire</h2>
+    <p>Une constellation par domaine.</p>
+    <div class="onglets" id="domaines">
+      <button type="button" data-dom="0" aria-pressed="true">Agentic engineering</button><button type="button" data-dom="1" aria-pressed="false">Full stack</button><button type="button" data-dom="2" aria-pressed="false">Données</button><button type="button" data-dom="3" aria-pressed="false">Cloud</button><button type="button" data-dom="4" aria-pressed="false">Qualité et sécurité</button><button type="button" data-dom="5" aria-pressed="false">Low-code</button><button type="button" data-dom="6" aria-pressed="false">Conception</button>
+    </div>
+    <div id="dom-textes">
+      <ul class="duo">
+        <li>Orchestration multi-agents<small>Un superviseur, des agents spécialisés</small></li><li>Context engineering<small>La bonne information au bon moment</small></li><li>Prompt engineering<small>Contexte, objectif, exemples, contraintes</small></li><li>Développement par les spécifications<small>Un document de référence suivi par les agents</small></li><li>Rétro-spécification<small>Retrouver les règles métier d'un ancien outil</small></li><li>Encadrement des agents<small>Règles de code et contrôles automatiques</small></li><li>Contrôle qualité<small>Tests, relectures, validation humaine</small></li><li>Serveurs MCP<small>Avec les droits exacts de chaque utilisateur</small></li><li>Modèles dans des produits<small>OpenAI, Anthropic, Google et xAI</small></li><li>Sécurité des agents<small>Isolation, traçabilité, injection de prompt</small></li><li>Évaluation de modèles<small>Exactitude, rapidité, y compris en local</small></li><li>Choix des modèles<small>Selon la difficulté et le coût</small></li><li>Formation<small>Des équipes autonomes</small></li>
+      </ul>
+      <ul class="duo" hidden=""><li>Front-end<small>React, TypeScript, Vite, Tailwind CSS, Recharts, i18n, accessibilité</small></li><li>Back-end<small>Node.js, Express, API REST, WebSocket, Prisma, Zod</small></li><li>Temps réel<small>Édition à plusieurs, synchronisation, diffusion en continu</small></li><li>Paiement<small>Stripe, abonnements et achats uniques</small></li><li>Intégrations<small>Microsoft Graph, Outlook, Jira, Confluence, Smartsheet</small></li><li>Également en projet<small>Python, Next.js, NestJS, FastAPI, .NET</small></li></ul>
+      <ul class="duo" hidden=""><li>Bases de données<small>PostgreSQL, MongoDB, BigQuery, ClickHouse, DuckDB, Redis</small></li><li>Ingénierie<small>dbt, Parquet, architecture médaillon, modélisation en étoile</small></li><li>Fiabilité<small>Qualité des données, pseudonymisation</small></li><li>Visualisation<small>Recharts, Metabase, Streamlit, Power BI</small></li></ul>
+      <ul class="duo" hidden=""><li>Azure<small>Web Apps, Container Registry, PostgreSQL, Key Vault, Storage, Entra ID</small></li><li>Autres plateformes<small>AWS, Cloudflare, Render, Neon</small></li><li>Infrastructure<small>Docker, Terraform, nginx, Kubernetes, Helm</small></li><li>Livraison continue<small>GitHub Actions, Gitflow</small></li><li>Exploitation<small>Sondes de santé, supervision, migrations de données</small></li></ul>
+      <ul class="duo" hidden=""><li>Tests<small>Vitest, Playwright, unitaires, d'intégration, de bout en bout, de charge</small></li><li>Authentification<small>Microsoft Entra ID, SAML, OAuth</small></li><li>Protection des données<small>Droits, journaux d'audit, OpenFGA, Cedar</small></li><li>DevSecOps<small>Analyses de sécurité dans la chaîne de livraison</small></li></ul>
+      <ul class="duo" hidden=""><li>Applications<small>Power Apps, Power Fx, SharePoint</small></li><li>Automatisation<small>Power Automate</small></li><li>Gouvernance<small>Administration de la Power Platform (CoE)</small></li></ul>
+      <ul class="duo" hidden=""><li>Ateliers<small>Recueil du besoin, spécifications</small></li><li>Architecture<small>Logiciel et modèles de données</small></li><li>Expérience utilisateur<small>Ergonomie, prototypage</small></li><li>Méthodes agiles<small>Scrum, Jira</small></li><li>Produit SaaS<small>Création, lancement, commercialisation</small></li></ul>
+    </div>
+  </article>
+
+  <article data-lieu="parcours" hidden="">
+    <h2>Le sentier du parcours</h2>
+    <div class="onglets" id="annees">
+      <button type="button" data-an="0" aria-pressed="true">2023</button><button type="button" data-an="1" aria-pressed="false">2024</button><button type="button" data-an="2" aria-pressed="false">2025</button><button type="button" data-an="3" aria-pressed="false">2026</button><button type="button" data-an="4" aria-pressed="false">La suite</button>
+    </div>
+    <div id="an-textes">
+      <div><h3 style="margin-top:0;font-size:27px">Le déclic</h3><p class="gros">L'IA générative me permet de créer des logiciels. J'apprends en construisant, un projet après l'autre. La même année, je me lance dans l'entrepreneuriat.</p></div>
+      <div hidden=""><h3 style="margin-top:0;font-size:27px">Un premier SaaS</h3><p class="gros">Plus d'un an à plein temps sur Codyz AI. Interface, architecture, hébergement, paiement et référencement, tout conçu seul. Sortie en avril 2025.</p></div>
+      <div hidden=""><h3 style="margin-top:0;font-size:27px">L'entreprise</h3><p class="gros">Admission directe en Master 1 à l'EFREI, sur dossier. En août, je rejoins Ceva Santé Animale, présente dans près de 50 pays.</p></div>
+      <div hidden=""><h3 style="margin-top:0;font-size:27px">L'agentic engineering à grande échelle</h3><p class="gros">Un socle commun pour cinq applications, des outils métier ouverts aux agents IA, des collaborateurs formés et le lancement de Codyz Agency.</p></div>
+      <div hidden=""><h3 style="margin-top:0;font-size:27px">Plus d'architecture, plus d'ambition</h3><p class="gros">Concevoir des produits plus ambitieux et aider les entreprises à faire de l'agentic engineering une pratique durable.</p></div>
+    </div>
+    <h3>Formation</h3>
+    <ul class="faits">
+      <li><b>Master Dev Manager Full Stack, EFREI Bordeaux.</b> 2025 à 2027, en alternance. Master 1 validé avec 17,32/20.</li>
+      <li><b>Parcours étudiant-entrepreneur.</b> Accompagnement mensuel par Unitec.</li>
+    </ul>
+  </article>
+
+  <article data-lieu="phare" hidden="">
+    <h2>Le phare</h2>
+    <p class="gros">Un poste, une mission ou un projet à construire ? Écrivez-moi.</p>
+    <div class="contact">
+      <a href="mailto:Louis.scarfonepro@gmail.com">Louis.scarfonepro@gmail.com<i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+      <button type="button" id="copie"><span>Copier l'adresse</span><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
+      <a href="https://www.linkedin.com/in/louis-scarfone-a3b636263/" target="_blank" rel="noopener">LinkedIn<i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>
+      <a href="https://github.com/RaptorZ99" target="_blank" rel="noopener">GitHub<i class="fa-brands fa-github" aria-hidden="true"></i></a>
+      <a href="https://codyzai.com/" target="_blank" rel="noopener">Codyz AI<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+      <a href="https://codyzai.com/agency" target="_blank" rel="noopener">Codyz Agency<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+    </div>
+    <h3>À une entreprise qui recrute</h3>
+    <p>Porter un projet de bout en bout, structurer les pratiques d'une équipe et l'aider à travailler avec l'IA.</p>
+    <h3>À un client</h3>
+    <p>Applications métier, SaaS, remplacement de fichiers Excel, reprise de prototypes, agents IA et formation.</p>
+    <p class="note" style="margin-top:20px"><a href="https://codyzai.com/" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">Généré avec Codyz AI</a></p>
+  </article>
+</aside>
+
+<div id="mission" class="hud" role="status" aria-live="polite" hidden="">
+  <ol><li>Spécification</li><li>Découpage</li><li>Développement</li><li>Contrôle</li><li>Livraison</li></ol>
+  <p id="mis-txt">Le superviseur lit la spécification.</p>
+  <div class="act" id="mis-act" hidden=""><button class="bt or" type="button" id="mis-autre">Autre mission</button><button class="bt cl" type="button" id="mis-fin">Continuer la visite</button></div>
+</div>
+
+<div id="fin" class="hud" hidden=""><h2>L'île est complète</h2><p>Vous avez visité les huit lieux. Merci.</p><div class="act"><button class="bt or" type="button" id="fin-contact">Contacter Louis</button><button class="bt cl" type="button" id="fin-suite">Continuer à explorer</button></div></div>
+<div id="voile" hidden=""></div>
+
+<div id="charge">
+  <div class="haut"><span style="font-weight:600;max-width:15em;line-height:1.3">Ingénieur full stack IA, région bordelaise</span></div>
+  <div class="bas">
+    <p class="nom dis"><span>Louis</span><span>Scarfone</span></p>
+    <div class="jauge"><i></i></div>
+    <div class="ligne"><span id="ch-etape">Préparation de l'île</span><span id="ch-p">0 %</span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var h=document.documentElement,ok=false;
+  try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
+  var ile=window.ile={possible:ok,pause:null,demarrer:null,
+    classique:function(){h.dataset.mode='classique';window.scrollTo(0,0);if(ile.pause)ile.pause(true)},
+    jeu:function(){if(!ile.possible)return;delete h.dataset.mode;if(ile.demarrer)ile.demarrer();if(ile.pause)ile.pause(false)}};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vers]');if(!b)return;e.preventDefault();b.dataset.vers==='jeu'?ile.jeu():ile.classique()});
+  if(!ok){h.dataset.sans3d='';ile.classique()}
+  else if(location.hash==='#classique')ile.classique();
+  setTimeout(function(){if(!ile.vivante&&h.dataset.mode!=='classique'){document.getElementById('ch-etape').textContent='Le chargement est long. La version classique est disponible en haut à droite.'}},15000);
+})();
+</script>
+
+<script type="module">
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const racine=$('#jeu'),HT=document.documentElement;
+const pause0=()=>new Promise(r=>setTimeout(r,0));
+let lance=false;
+const avance=(p,t)=>{const c=$('#charge');c.style.setProperty('--p',p);$('.nom',c).style.fontStretch=(50+p*92)+'%';$('#ch-p').textContent=Math.round(p*100)+' %';if(t)$('#ch-etape').textContent=t;return pause0()};
+window.ile.demarrer=()=>{if(lance)return;lance=true;demarrer()};
+if(window.ile.possible&&HT.dataset.mode!=='classique')window.ile.demarrer();
+
+async function demarrer(){
+  try{
+    await avance(.05,'Chargement du moteur');
+    let T;
+    try{T=await import('three')}catch(e){T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js')}
+    try{await Promise.race([Promise.all([document.fonts.load('800 60px Anybody'),document.fonts.load('600 20px "Atkinson Hyperlegible Next"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+    await construire(T);
+  }catch(e){console.error(e);window.ile.possible=false;HT.dataset.sans3d='';window.ile.classique()}
+}
+
+async function construire(T){
+const PI=Math.PI,TAU=PI*2,{sin,cos,hypot,atan2,min,max,abs,floor,sqrt,exp,pow}=Math;
+const V3=T.Vector3,C=T.Color;
+const clamp=(v,a,b)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const damp=(a,b,l,dt)=>lerp(a,b,1-exp(-l*dt));
+const versA=(a,b,k)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return a+d*k};
+let gr=20260;const rnd=()=>{gr|=0;gr=gr+0x6D2B79F5|0;let t=Math.imul(gr^gr>>>15,1|gr);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rr=(a,b)=>a+rnd()*(b-a),choix=a=>a[floor(rnd()*a.length)];
+const h2=(x,y)=>{const n=sin(x*127.1+y*311.7)*43758.5453;return n-floor(n)};
+const vn=(x,y)=>{const i=floor(x),j=floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return lerp(lerp(h2(i,j),h2(i+1,j),a),lerp(h2(i,j+1),h2(i+1,j+1),a),b)};
+const fbm=(x,y,o=3)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*vn(x,y);n+=a;x=x*2.03+17;y=y*2.03+9;a*=.5}return s/n};
+const tactile=matchMedia('(pointer:coarse)').matches,reduit=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bas=tactile||min(innerWidth,innerHeight)<620;
+const Q={herbe:bas?10000:25000,ombre:bas?2048:4096,ech:bas?2:4,pr:min(devicePixelRatio||1,bas?1.8:2),sol:bas?1536:2048,arb:bas?.75:1};
+
+/* ---------- géographie ---------- */
+const bord=t=>40+2.6*sin(2*t+.6)+1.8*sin(3*t+2.1)+sin(5*t+.4)+.5*sin(9*t);
+const recul=(x,z)=>bord(atan2(z,x))-hypot(x,z);
+const EAU=.85,LAC={x:11.5,z:2.5,r:5.2},RU=[[11.5,2.5],[19,4.6],[26,6.2],[33,7.4],[46,9.2]];
+const dSeg=(px,pz,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],t=clamp(((px-a[0])*vx+(pz-a[1])*vz)/(vx*vx+vz*vz),0,1);return hypot(px-a[0]-vx*t,pz-a[1]-vz*t)};
+const dPoly=(x,z,P)=>{let d=1e9;for(let i=0;i<P.length-1;i++)d=min(d,dSeg(x,z,P[i],P[i+1]));return d};
+const dEau=(x,z)=>min(hypot(x-LAC.x,z-LAC.z)-LAC.r+(vn(x*.5+4,z*.5)-.5)*.8,dPoly(x,z,RU)-1.7);
+const PONT={x:24,z:5.74,dx:-.223,dz:.975};
+const LIEUX=[
+{id:'ponton',nom:"Le ponton d'arrivée",act:'Rencontrer Louis',x:0,z:35,h:1.6,rf:4.5,ry:0,zones:[[0,43,8]],arr:[0,45],face:PI,cam:[[-8.5,6.6,55],[0,2.9,42]],abs:1},
+{id:'atelier',nom:"L'atelier des agents",act:'Confier une mission',x:-19,z:17,h:1.7,rf:8.2,ry:1.25,r:9.4,front:6.6,cam:[[6,6.4,13],[0,2.1,-.8]]},
+{id:'fondations',nom:'Les fondations',act:'Voir les applications',x:18,z:20,h:1.6,rf:8.2,ry:-1.3,r:9.6,front:8.4,cam:[[0,8,14.5],[0,1.7,-1]]},
+{id:'studio',nom:'Le studio Codyz',act:'Essayer la machine',x:28,z:-7,h:1.7,rf:7,ry:-.65,r:8.6,front:6.6,cam:[[-4.4,5,13.5],[0,2.9,-1]]},
+{id:'amphi',nom:"L'amphithéâtre",act:'Assister à une formation',x:-28,z:-4,h:1.7,rf:8.2,ry:1.3,r:8.6,front:5.4,cam:[[6,7.4,12.5],[0,1.2,-2.4]]},
+{id:'observatoire',nom:"L'observatoire",act:'Regarder les constellations',x:-17,z:-25,h:5.3,rf:5.6,ry:.15,r:8.2,front:6.2,cam:[[0,2.2,20],[0,8.3,0]]},
+{id:'parcours',nom:'Le sentier du parcours',act:'Suivre les étapes',x:-3,z:3,h:0,rf:0,ry:0,zones:[],arr:[1,13.4],face:PI,cam:[[10,9.5,15],[-2.8,1.4,2.2]],abs:1},
+{id:'phare',nom:'Le phare',act:'Voir toute l\'île et les contacts',x:9,z:-25,h:9,rf:4.8,ry:-.2,r:7.6,front:5.2,cam:[[19,29,-47],[-1,3,-1]],abs:1}];
+const LX=Object.fromEntries(LIEUX.map(l=>[l.id,l]));
+const mondial=(L,x,z)=>[L.x+x*cos(L.ry)+z*sin(L.ry),L.z-x*sin(L.ry)+z*cos(L.ry)];
+const local=(L,x,z)=>{const a=x-L.x,b=z-L.z;return[a*cos(L.ry)-b*sin(L.ry),a*sin(L.ry)+b*cos(L.ry)]};
+for(const L of LIEUX){
+  if(!L.zones)L.zones=[[L.x,L.z,L.r]];
+  if(!L.arr){L.arr=mondial(L,0,L.front);L.face=atan2(L.x-L.arr[0],L.z-L.arr[1])}
+  if(!L.abs)L.cam=L.cam.map(p=>{const w=mondial(L,p[0],p[2]);return[w[0],L.h+p[1],w[1]]});
+}
+const ST=[[3.5,15,'2023'],[-5,10.2,'2024'],[-1.4,3.7,'2025'],[-5.2,-4.6,'2026'],[4.6,-11.2,'La suite']];
+LX.parcours.zones=ST.map(s=>[s[0],s[1],3.1]);
+function sol(x,z){
+  let h=1.35+fbm(x*.07+3,z*.07+8)*.9;
+  h+=7.3*(1-ss(4.4,19,hypot(x-9,z+25)))+3.5*(1-ss(4.4,14,hypot(x+17,z+25)))+.9*(1-ss(0,6,hypot(x+9.5,z+9.5)));
+  for(const L of LIEUX)if(L.rf){const d=hypot(x-L.x,z-L.z);if(d<L.rf+4)h=lerp(h,L.h,1-ss(L.rf,L.rf+4,d))}
+  const e=dEau(x,z);if(e<1.8)h=lerp(h,.2,1-ss(-1.5,1.8,e));
+  const b=recul(x,z);if(b<2.2)h-=(1-ss(0,2.2,b))*.9;
+  return h;
+}
+const FO=LX.fondations,AM=LX.amphi,AT=LX.atelier,SD=LX.studio,OB=LX.observatoire,PH=LX.phare;
+function marche(x,z){
+  if(z>37.1&&z<51.6&&abs(x)<2.6)return 1.78;
+  let h=sol(x,z);
+  const px=x-PONT.x,pz=z-PONT.z,u=px*PONT.dx+pz*PONT.dz,v=pz*PONT.dx-px*PONT.dz;
+  if(abs(u)<4&&abs(v)<1.6)h=max(h,1.55+.62*cos(u/4*PI/2));
+  const df=hypot(x-FO.x,z-FO.z);if(df<7.2)h=FO.h+(df<6.2?.75:df<6.7?.5:.25);
+  if(hypot(x-AM.x,z-AM.z)<8.3){const q=local(AM,x,z),r=hypot(q[0],q[1]);if(r<2.6)h=AM.h+.28;else if(q[1]<.2)for(let t=0;t<4;t++)if(abs(r-4-t*1.15)<.58)h=AM.h+.45+t*.45}
+  return h;
+}
+const permis=(x,z)=>(abs(x)<1.95&&z>36&&z<50.8)||recul(x,z)>1.6;
+
+/* ---------- moteur ---------- */
+const cv=$('#scene');
+const R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});
+R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=+T.REVISION<182?T.PCFSoftShadowMap:T.PCFShadowMap;R.shadowMap.autoUpdate=false;
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();window.ile.classique()});
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.5,1100);
+scene.fog=new T.FogExp2('#E9DFC8',.0078);
+const V=v=>({value:v}),nc=()=>V(new C());
+const U={t:V(0),bruit:V(null),lueur:V(0),lm:V(null),rim:nc(),pl:V(new V3(0,0,60)),pv:V(new V3(0,0,-10)),masque:V(0),sun:V(new V3(-.8,.4,.4)),cs:nc(),haut:nc(),milieu:nc(),hor:nc(),nl:nc(),no:nc(),nuit:V(0),lum:nc()};
+
+const PAL={petrole:'#1D5660',encre:'#16363C',vermillon:'#E8482C',safran:'#FFB92E',creme:'#F6EAD2',menthe:'#A9D9C6',sauge:'#7FA37A',bois:'#B9783F',boisC:'#D9A066',boisF:'#7A4A2B',pierre:'#BFB4A2',pierreC:'#E4DACA',ardoise:'#4B6670',rose:'#F2A68C',ciel:'#8FC7D2',laiton:'#D9A441',blanc:'#F7F4EC',lampe:'#FFCF7D'};
+const MAT={mat:[.85,0,0,0],bois:[.8,0,0,1],email:[.3,0,0,0],metal:[.34,.8,0,0],pierre:[.95,0,0,2],tissu:[.96,0,0,3],verre:[.12,.1,0,0],lum:[.5,0,1.4,0],oeil:[.4,0,1.6,0],teinte:[.35,0,0,9]};
+const ton=(h,k)=>'#'+new C(h).multiplyScalar(k).getHexString();
+
+const _m=new T.Matrix4(),_w=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_p=new V3(),_s=new V3(),_v=new V3(),_n3=new T.Matrix3(),_c=new C();
+function gBox(w,h,d,r){
+  if(r<=0){const g=new T.BoxGeometry(w,h,d);g.translate(0,h/2,0);return g}
+  r=min(r,w*.49,h*.49,d*.49);const g=new T.BoxGeometry(1,1,1,3,3,3),p=g.attributes.position,n=g.attributes.normal,bx=w/2-r,by=h/2-r,bz=d/2-r;
+  for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i);const sx=Math.sign(_v.x),sy=Math.sign(_v.y),sz=Math.sign(_v.z);_v.x-=sx/6;_v.y-=sy/6;_v.z-=sz/6;_v.normalize();n.setXYZ(i,_v.x,_v.y,_v.z);p.setXYZ(i,bx*sx+_v.x*r,by*sy+_v.y*r+h/2,bz*sz+_v.z*r)}
+  return g;
+}
+const atl=document.createElement('canvas');atl.width=2048;atl.height=2048;const ax=atl.getContext('2d');let nE=0;const EP=[],EN=[],EU=[],EI=[];
+class Kit{
+  constructor(){this.P=[];this.N=[];this.K=[];this.M=[];this.L=[];this.I=[];this.X=new T.Matrix4();this.pile=[]}
+  dans(x,y,z,ry,s,fn,rx=0,rz=0){this.pile.push(this.X.clone());_e.set(rx,ry,rz,'YXZ');this.X.multiply(_m.compose(_p.set(x,y,z),_q.setFromEuler(_e),_s.setScalar(s)));fn(this);this.X=this.pile.pop();return this}
+  add(g,col,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
+    _e.set(rx,ry,rz,'YXZ');_w.multiplyMatrices(this.X,_m.compose(_p.set(x,y,z),_q.setFromEuler(_e),_s.set(sx,sy,sz)));_n3.getNormalMatrix(_w);
+    const p=g.attributes.position,n=g.attributes.normal,b=this.P.length/3,m=MAT[mat]||MAT.mat,fn=typeof col==='function';
+    g.computeBoundingBox();const bb=g.boundingBox,dx=(bb.max.x-bb.min.x)*sx,dy=(bb.max.y-bb.min.y)*sy,dz=(bb.max.z-bb.min.z)*sz,o=dx>=dy&&dx>=dz?0:dz>=dy?2:1,o1=rnd()*9,o2=rnd()*9;
+    if(!fn){_c.set(col);_c.multiplyScalar(rr(.94,1.06))}
+    for(let i=0;i<p.count;i++){
+      _v.fromBufferAttribute(p,i);const a=_v.x*sx,c=_v.y*sy,d=_v.z*sz;if(fn)_c.set(col(_v.x,_v.y,_v.z));
+      if(o===0)this.L.push(a+o1,c+o2,d);else if(o===1)this.L.push(c+o1,a+o2,d);else this.L.push(d+o1,c+o2,a);
+      _v.applyMatrix4(_w);this.P.push(_v.x,_v.y,_v.z);_v.fromBufferAttribute(n,i).applyMatrix3(_n3).normalize();this.N.push(_v.x,_v.y,_v.z);
+      this.K.push(_c.r,_c.g,_c.b);this.M.push(m[0],m[1],m[2],m[3]);
+    }
+    if(g.index)for(let i=0;i<g.index.count;i++)this.I.push(g.index.getX(i)+b);else for(let i=0;i<p.count;i++)this.I.push(i+b);
+    return this;
+  }
+  b(col,mat,w,h,d,x=0,y=0,z=0,ry=0,rx=0,rz=0,r=.045){return this.add(gBox(w,h,d,r),col,mat,x,y,z,rx,ry,rz)}
+  l(col,mat,pts,x=0,y=0,z=0,seg=28,rx=0,ry=0,rz=0){return this.add(new T.LatheGeometry(pts.map(p=>new T.Vector2(max(p[0],.0001),p[1])),seg),col,mat,x,y,z,rx,ry,rz)}
+  c(col,mat,rt,rb,h,x=0,y=0,z=0,rx=0,ry=0,rz=0,seg=14,bv=.03){bv=min(bv,h*.3,rt*.5,rb*.5);return this.l(col,mat,[[0,0],[rb-bv,0],[rb,bv],[rt,h-bv],[rt-bv,h],[0,h]],x,y,z,seg,rx,ry,rz)}
+  s(col,mat,r,x=0,y=0,z=0,sx=1,sy=1,sz=1,seg=14){return this.add(new T.SphereGeometry(r,seg,max(6,seg*.7|0)),col,mat,x,y,z,0,0,0,sx,sy,sz)}
+  t(col,mat,pts,r,seg=14,rs=6){return this.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new V3(...p))),seg,r,rs),col,mat)}
+  o(col,mat,R2,r,x=0,y=0,z=0,rx=0,ry=0,rz=0,arc=TAU,seg=26){return this.add(new T.TorusGeometry(R2,r,7,seg,arc),col,mat,x,y,z,rx,ry,rz)}
+  f(col,mat,fn,nu,nv,ep=.03){
+    const mk=inv=>{const P=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)P.push(...fn(i/nu,j/nv));const w=nu+1;for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;inv?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c)}
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+      if(inv){const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*ep,p.getY(i)+n.getY(i)*ep,p.getZ(i)+n.getZ(i)*ep)}return g};
+    this.add(mk(false),col,mat);this.add(mk(true),col,mat);return this;
+  }
+  rocher(col,x,y,z,r,sy=.75){const g=new T.SphereGeometry(1,10,7),p=g.attributes.position,o=rnd()*50;for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i);const k=.78+.42*vn(_v.x*1.7+o+_v.y*1.3,_v.z*1.7+o-_v.y);p.setXYZ(i,_v.x*k,_v.y*k,_v.z*k)}g.computeVertexNormals();return this.add(g,col,'pierre',x,y,z,0,rnd()*6,0,r,r*sy,r*rr(.8,1.15))}
+  texte(txt,w,x,y,z,ry=0,rx=0,col='#F6EAD2'){
+    const c=nE%4,l=floor(nE/4);nE++;const X=c*512,Y=l*128;let fs=86;ax.font=`800 ${fs}px Anybody, Arial Black, sans-serif`;const tw=ax.measureText(txt).width;if(tw>484){fs*=484/tw;ax.font=`800 ${fs}px Anybody, Arial Black, sans-serif`}
+    ax.fillStyle=col;ax.textAlign='center';ax.textBaseline='middle';ax.fillText(txt,X+256,Y+68);
+    _e.set(rx,ry,0,'YXZ');_w.multiplyMatrices(this.X,_m.compose(_p.set(x,y,z),_q.setFromEuler(_e),_s.setScalar(1)));_n3.getNormalMatrix(_w);const b=EP.length/3;
+    for(const[a,d]of[[-1,-1],[1,-1],[1,1],[-1,1]]){_v.set(a*w/2,d*w/8,0).applyMatrix4(_w);EP.push(_v.x,_v.y,_v.z);_v.set(0,0,1).applyMatrix3(_n3).normalize();EN.push(_v.x,_v.y,_v.z);EU.push((X+(a+1)*256)/2048,1-(Y+(1-(d+1)/2)*128)/2048)}
+    EI.push(b,b+1,b+2,b,b+2,b+3);return this;
+  }
+  geo(){const g=new T.BufferGeometry(),f=(n,a,k)=>g.setAttribute(n,new T.Float32BufferAttribute(a,k));f('position',this.P,3);f('normal',this.N,3);f('color',this.K,3);f('aMat',this.M,4);f('aLoc',this.L,3);g.setIndex(this.I);g.computeBoundingSphere();return g}
+}
+function eclaire(s){
+  s.uniforms.uLm=U.lm;s.uniforms.uGlow=U.lueur;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp_=instanceMatrix*wp_;\n#endif\nvWp=(modelMatrix*wp_).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform sampler2D uLm;uniform float uGlow;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLm,vec2((vWp.x+48.)/96.,1.-(vWp.z+48.)/96.)).rgb*uGlow*2.1;');
+}
+function matiere(o={}){
+  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,side:o.feuille?T.DoubleSide:T.FrontSide});
+  m.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,{uB:U.bruit,uRim:U.rim,uT:U.t,uPv:U.pv,uMasque:U.masque});eclaire(s);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aMat;attribute vec3 aLoc;varying vec4 vMat;varying vec3 vLoc;uniform float uT;'+(o.teinte?'attribute vec3 aTeinte;':'')).replace('#include <color_vertex>','#include <color_vertex>\nvMat=aMat;vLoc=aLoc;'+(o.teinte?'if(aMat.w>8.5)vColor.rgb=aTeinte;':''));
+    if(o.feuille)s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vec2 b_=vec2(0.);
+      #ifdef USE_INSTANCING
+      b_=instanceMatrix[3].xz;
+      #endif
+      float f_=max(transformed.y-.5,0.);
+      transformed.x+=(sin(uT*1.1+b_.x*.35+b_.y*.2)+.4*sin(uT*2.7+b_.y))*.03*f_;
+      transformed.z+=cos(uT*.9+b_.y*.4)*.024*f_;
+      transformed+=normal*sin(uT*3.+position.x*5.+position.z*4.+b_.x)*.02*step(.3,f_);`);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vMat;varying vec3 vLoc;uniform sampler2D uB;uniform vec3 uRim;uniform vec3 uPv;uniform float uMasque;')
+      .replace('#include <color_fragment>',`#include <color_fragment>
+      float bx_=texture2D(uB,vec2(vLoc.x*.07,vLoc.y*.9+vLoc.z*.7)).r;
+      float gx_=texture2D(uB,vLoc.xy*.33+vLoc.z*.21).g;
+      if(vMat.w>.5&&vMat.w<1.5)diffuseColor.rgb*=.62+.7*bx_;
+      else if(vMat.w>1.5&&vMat.w<2.5)diffuseColor.rgb*=.76+.46*gx_;
+      else if(vMat.w>2.5&&vMat.w<3.5)diffuseColor.rgb*=.94+.06*sin(vLoc.x*62.)*sin(vLoc.y*62.);`+(o.feuille?`
+      vec3 fp_=-vViewPosition;float nn_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      float k_=smoothstep(1.5,6.,length(fp_));
+      if(-fp_.z<-uPv.z-.8){vec2 ce_=uPv.xy*(fp_.z/uPv.z);k_=min(k_,smoothstep(.8,2.5,length(fp_.xy-ce_)));}
+      if(mix(1.,k_,uMasque)<nn_)discard;`:''))
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vMat.x,.05,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMat.y;')
+      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      totalEmissiveRadiance+=diffuseColor.rgb*vMat.z*(vMat.z>1.5?1.:uGlow)*2.4;
+      totalEmissiveRadiance+=uRim*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*(.25+.75*diffuseColor.rgb);`);
+    if(o.feuille)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
+  };
+  m.customProgramCacheKey=()=>'ile-'+(o.feuille?'f':'')+(o.teinte?'t':'');
+  return m;
+}
+const mToy=matiere(),mFeuille=matiere({feuille:1}),mRobot=matiere({teinte:1});
+
+/* texture de bruit répétable */
+{
+  const n=256,d=new Uint8Array(n*n*4),g=(x,y,f,s)=>{const X=x*f,Y=y*f,i=floor(X),j=floor(Y),u=X-i,v=Y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),k=(p,q)=>h2(p%f+s*13.7,q%f+s*5.3);return lerp(lerp(k(i,j),k(i+1,j),a),lerp(k(i,j+1),k(i+1,j+1),a),b)};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n,o=(y*n+x)*4;d[o]=255*(g(u,v,4,1)*.46+g(u,v,8,2)*.27+g(u,v,16,3)*.15+g(u,v,32,4)*.12);d[o+1]=255*(g(u,v,16,5)*.5+g(u,v,32,6)*.3+g(u,v,64,7)*.2);d[o+2]=255*g(u,v,8,9);d[o+3]=255}
+  const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;U.bruit.value=t;
+}
+await avance(.16,'Relief et chemins');
+
+/* ---------- chemins ---------- */
+const CH={quai:[[0,41],[0,34],[-1,27],[0,21]],atelier:[[0,21],[-5,21],[-10,19.5],[-14.4,18.6]],fond:[[0,21],[5,22],[8.5,21.6],[11.4,21.4]],sentier:[[0,21],[1,15],[-2,9],[-4.6,3],[-2.4,-3.5],[1.6,-8],[0,-13],[3.4,-17],[7.8,-20]],amphi:[[-4.6,3],[-11,3.4],[-17,.4],[-23,-2.6]],obs:[[-21,-1.5],[-20.6,-10],[-18.5,-16],[-16.4,-19.4]],crete:[[-11.6,-22.5],[-7,-20],[-3,-16.5],[0,-13]],pont:[[19,13],[22,11.6],[23.1,9.6],[24.9,1.9],[26,-1.6]],nord:[[22.4,-6],[16,-8.6],[9,-9.2],[1.6,-8]],ouest:[[-22,11.6],[-25.6,7],[-26.4,1.6]]};
+const RT={};
+for(const k in CH){const c=new T.CatmullRomCurve3(CH[k].map(p=>new V3(p[0],0,p[1])));const n=max(6,Math.round(c.getLength()/.5));RT[k]=c.getSpacedPoints(n).map(p=>[p.x,p.z])}
+
+/* ---------- décor fixe ---------- */
+const COL=[],OMB=[],LUM=[],FUM=[];
+const rond=(L,x,z,r,h)=>{const w=mondial(L,x,z);COL.push({x:w[0],z:w[1],r,h:L.h+h});OMB.push([w[0],w[1],r*1.6+.3,.4])};
+const rang=(L,x0,z0,x1,z1,r,h)=>{const n=max(1,Math.ceil(hypot(x1-x0,z1-z0)/(r*1.4)));for(let i=0;i<=n;i++)rond(L,lerp(x0,x1,i/n),lerp(z0,z1,i/n),r,h)};
+const lampe=(L,x,z,r,a=1)=>{const w=mondial(L,x,z);LUM.push([w[0],w[1],r,a])};
+const MONDE={x:0,z:0,h:0,ry:0};
+const K=new Kit();
+
+function lanterne(k,x,y,z,s=1){k.dans(x,y,z,0,s,k=>{k.c(PAL.encre,'metal',.13,.16,.07);k.c(PAL.lampe,'lum',.105,.105,.24,0,.07,0);for(let i=0;i<4;i++)k.b(PAL.encre,'metal',.025,.26,.025,cos(i*PI/2+.78)*.13,.06,sin(i*PI/2+.78)*.13,0,0,0,0);k.l(PAL.encre,'metal',[[0,0],[.2,0],[.19,.03],[.08,.13],[.03,.17],[0,.17]],0,.31,0,12);k.o(PAL.laiton,'metal',.05,.014,0,.53,0)})}
+function lampadaire(x,z){const y=sol(x,z);K.dans(x,y,z,rnd()*6,1,k=>{k.c(PAL.pierre,'pierre',.2,.27,.24,0,-.06,0);k.c(PAL.encre,'metal',.05,.075,2.5,0,.1,0);k.c(PAL.laiton,'metal',.085,.085,.07,0,.95,0);k.t(PAL.encre,'metal',[[0,2.4,0],[.05,2.85,0],[.3,2.95,0],[.44,2.76,0]],.035);lanterne(k,.44,2.2,0,1.1)});COL.push({x,z,r:.2,h:y+2});OMB.push([x,z,.6,.35]);LUM.push([x,z,5.4,1])}
+function toiture(k,w,d,ht,col,y){
+  const an=atan2(ht,d/2),lg=hypot(ht,d/2),nr=Math.ceil(lg/.34),nn=Math.ceil(w/.58);
+  for(const s of[-1,1])for(let r=0;r<nr;r++)for(let c=0;c<nn;c++){const t=(r+.35)/nr;k.b(rnd()<.24?ton(col,.8):col,'email',w/nn*.97,.075,.43,-w/2+(c+.5)*w/nn+(r%2?.05:-.05),y+ht*t,s*(d/2)*(1-t),0,s*an,0,.028)}
+  k.c(ton(col,.75),'email',.09,.09,w+.12,-w/2-.06,y+ht+.03,0,0,0,-PI/2,9);
+}
+function fenetre(k,x,y,z,ry=0,w=.42,h=.48){k.dans(x,y,z,ry,1,k=>{k.b(PAL.boisF,'bois',w+.14,h+.14,.08,0,-.07,0);k.b(PAL.lampe,'lum',w,h,.1,0,0,.012,0,0,0,.02);k.b(PAL.boisF,'bois',.035,h,.13,0,0,.01,0,0,0,0);k.b(PAL.boisF,'bois',w,.035,.13,0,h/2,.01,0,0,0,0);k.b(PAL.boisC,'bois',w+.22,.06,.18,0,-.12,.04)})}
+function maison(k,w,d,h,mur,tc,o={}){
+  k.b(PAL.pierre,'pierre',w+.3,.22,d+.3);k.b(mur,'pierre',w,h,d,0,.18,0,0,0,0,.08);
+  for(const a of[-1,1])for(const b of[-1,1])k.b(PAL.boisF,'bois',.13,h,.13,a*w/2,.2,b*d/2);
+  const ht=o.ht||1;for(const a of[-1,1])for(let i=0;i<5;i++)k.b(i%2?PAL.boisC:PAL.bois,'bois',.09,ht/5,d*(1-(i+.4)/5),a*(w/2-.05),h+.18+i*ht/5,0,0,0,0,.02);
+  const px=o.px||0;k.b(PAL.boisF,'bois',.78,1.28,.08,px,.18,d/2+.01);k.b(o.porte||PAL.petrole,'bois',.62,1.18,.1,px,.19,d/2+.03);k.s(PAL.laiton,'metal',.035,px+.2,.76,d/2+.1);k.b(PAL.pierreC,'pierre',.95,.12,.4,px,0,d/2+.32);
+  if(!o.nue){fenetre(k,px+(px?-1:1)*w*.3,.85,d/2+.03);fenetre(k,w/2+.02,.85,0,PI/2);fenetre(k,-w/2-.02,.85,0,-PI/2)}
+  toiture(k,w+.5,d+.6,ht,tc,h+.2);
+}
+function caisse(k,x,y,z,s,ry=0,col=PAL.boisC){k.dans(x,y,z,ry,s,k=>{k.b(col,'bois',.8,.8,.8,0,0,0,0,0,0,.03);for(const a of[-1,1]){for(const b of[-1,1]){k.b(ton(col,.7),'bois',.12,.84,.12,a*.37,-.01,b*.37,0,0,0,.02)}k.b(ton(col,.7),'bois',.84,.1,.05,0,.05,a*.41,0,0,0,.02);k.b(ton(col,.7),'bois',.84,.1,.05,0,.66,a*.41,0,0,0,.02)}})}
+function tonneau(k,x,y,z,s=1,col=PAL.bois){k.dans(x,y,z,rnd()*6,s,k=>{k.l(col,'bois',[[0,0],[.27,0],[.34,.22],[.36,.4],[.34,.58],[.27,.8],[0,.8]],0,0,0,14);for(const y of[.14,.4,.66])k.o(PAL.ardoise,'metal',.335+(y===.4?.02:0),.022,0,y,0,PI/2)})}
+function banc(L,x,z,ry){const y=0;const f=k=>{for(const a of[-.65,.65]){k.b(PAL.encre,'metal',.08,.42,.42,a,0,0);k.b(PAL.encre,'metal',.07,.6,.07,a,.36,-.2,0,-.16)}for(let i=0;i<4;i++)k.b(i%2?PAL.boisC:PAL.bois,'bois',1.7,.06,.12,0,.42,-.17+i*.13);for(let i=0;i<3;i++)k.b(PAL.boisC,'bois',1.7,.12,.05,0,.56+i*.15,-.24-i*.025,0,-.16)};const w=mondial(L,x,z),h=L.h||sol(w[0],w[1]);K.dans(w[0],h+y,w[1],L.ry+ry,1,f);COL.push({x:w[0],z:w[1],r:.72,h:h+.8});OMB.push([w[0],w[1],1.2,.35])}
+
+/* rocher sous l'île */
+{
+  const NS=170,NR=20,P=[],I=[];
+  for(let j=0;j<=NR;j++)for(let i=0;i<NS;i++){const t=i/NS*TAU,q=j/NR,b=bord(t),x0=cos(t)*b,z0=sin(t)*b,y0=sol(x0,z0);let r=b*(pow(1-q,.72)*.97+.03);const n=fbm(cos(t)*3.2+q*4+20,sin(t)*3.2+q*3+20,4)-.5,cr=abs(sin(t*11+fbm(t*2,q*4)*7))*.5;if(j)r*=1+n*.5*min(1,q*5)-cr*.1;const y=j?lerp(y0-.35,-26,pow(q,.85))+n*3.4*(1-q):y0+.02;P.push(cos(t)*r,y,sin(t)*r)}
+  for(let j=0;j<NR;j++)for(let i=0;i<NS;i++){const a=j*NS+i,b=j*NS+(i+1)%NS,c=a+NS,d=b+NS;I.push(a,b,c,b,d,c)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+  const s1=new C('#C98F69'),s2=new C('#8E6F66'),s3=new C('#5F6B78'),s4=new C('#8BA066'),cc=new C();
+  K.add(g,(x,y,z)=>{const b=sin(y*1.5+fbm(x*.15,z*.15)*5)*.5+.5;cc.copy(y>-9?s1:s2).lerp(y>-9?s2:s3,b*.75);if(y>.2)cc.lerp(s4,clamp((y-.2)*1.4,0,.9));return cc},'pierre');
+  for(let i=0;i<13;i++){const t=rnd()*TAU,q=rr(.25,.7),r=bord(t)*pow(1-q,.72)*.98,y=lerp(0,-26,q);for(let j=0;j<3;j++)K.l(choix(['#8FF0DC','#7FE0D8','#FFD98A']),'lum',[[0,0],[.22,.1],[.26,.9],[0,1.5]],cos(t)*r+rr(-.6,.6),y,sin(t)*r+rr(-.6,.6),6,rr(2.2,3.4),rnd()*6,rr(-.5,.5))}
+  for(let i=0;i<9;i++){const t=i/9*TAU+rr(-.2,.2),r=bord(t)+rr(6,13),y=rr(-10,-1);K.rocher(choix(['#B98A6A','#8E7F78']),cos(t)*r,y,sin(t)*r,rr(1,2.3),.9);K.rocher('#8FAA62',cos(t)*r,y+.95,sin(t)*r,rr(.8,1.3),.32)}
+}
+
+/* ponton */
+{
+  let i=0;for(let z=37.4;z<51.3;z+=.5,i++)K.b(i%5===2?PAL.boisC:i%7===3?'#A86A38':PAL.bois,'bois',4.5+rr(-.14,.14),.13,.46,rr(-.05,.05),1.65,z,rr(-.013,.013));
+  for(const x of[-1.7,0,1.7])K.b(PAL.boisF,'bois',.22,.26,14,x,1.38,44.3);
+  const zs=[38.2,41.4,44.6,47.8,51];
+  for(const s of[-1,1]){zs.forEach((z,n)=>{K.c(PAL.boisF,'bois',.14,.19,5.2,s*2.25,-2.2,z);K.c(PAL.laiton,'metal',.16,.19,.11,s*2.25,2.98,z);K.o('#D8C3A0','tissu',.18,.04,s*2.25,2.62,z,PI/2);if(n<4)K.t('#D8C3A0','tissu',[[s*2.25,2.65,z],[s*2.27,2.22,z+1.6],[s*2.25,2.65,z+3.2]],.035);K.t(PAL.boisF,'bois',[[s*2.2,-.4,z],[s*1.9,-2.4,lerp(z,37,.5)],[s*1.4,-4.6,36.6]],.09);if(n%2===0){lanterne(K,s*2.25,3.08,z,1.15);LUM.push([s*2.25,z,3.6,1])}})}
+  /* portique */
+  for(const s of[-1,1]){K.c(PAL.pierre,'pierre',.36,.44,.4,s*3,1.35,36.2);K.c(PAL.petrole,'bois',.17,.21,5,s*3,1.6,36.2);K.o(PAL.laiton,'metal',.2,.04,s*3,3.1,36.2,PI/2);K.t(PAL.petrole,'bois',[[s*2.9,5.1,36.2],[s*2.5,5.9,36.2],[s*1.7,6.3,36.2]],.09);COL.push({x:s*3,z:36.2,r:.45,h:7});OMB.push([s*3,36.2,1,.4]);lanterne(K,s*3.5,5.35,36.2,1.3);K.b(PAL.petrole,'bois',.8,.1,.1,s*3.3,6.05,36.2)}
+  K.b(PAL.petrole,'bois',7.6,.32,.42,0,6.35,36.2);K.dans(0,0,36.2,0,1,k=>toiture(k,8,1.5,.55,PAL.vermillon,6.68));
+  for(const x of[-1.9,1.9])K.t(PAL.laiton,'metal',[[x,6.4,36.2],[x,6.1,36.2],[x,5.8,36.2]],.025,4);
+  K.b(PAL.boisF,'bois',4.9,1.26,.14,0,4.62,36.2);K.b(PAL.encre,'email',4.66,1.04,.18,0,4.73,36.2);K.texte('Louis Scarfone',4.1,0,5.25,36.31);K.texte('Bon voyage',3,0,5.25,36.09,PI);
+  for(let j=0;j<2;j++){const s=j?1:-1;for(let q=1;q<9;q++){const t=q/9,x=s*lerp(3,6.4,t),z=lerp(36.2,31.8,t),y=lerp(6,3.6,t)-sin(t*PI)*.7;K.b([PAL.vermillon,PAL.safran,PAL.menthe,PAL.creme][q%4],'tissu',.3,.34,.03,x,y-.34,z,s*.9,0,.1,.02)}K.t('#D8C3A0','tissu',[[s*3,6,36.2],[s*4.7,4.1,34],[s*6.4,3.6,31.8]],.018);const y=sol(s*6.4,31.8);K.c(PAL.boisF,'bois',.08,.12,3.7-y,s*6.4,y,31.8)}
+  caisse(K,-1.55,1.78,49.6,.8,.2);caisse(K,-1.5,2.42,49.6,.55,.6,PAL.menthe);tonneau(K,1.55,1.78,49.7);COL.push({x:-1.55,z:49.6,r:.5,h:2.8},{x:1.55,z:49.7,r:.42,h:2.6});
+}
+/* kiosque du quai */
+{
+  const x=-6.6,z=33,y=sol(x,z);K.dans(x,y,z,.5,1,k=>{maison(k,2.4,1.9,1.9,PAL.creme,PAL.petrole,{nue:1,ht:.9,px:-.6,porte:PAL.vermillon});k.b(PAL.boisC,'bois',1.1,.08,.5,.55,1,1.12);k.b(PAL.lampe,'lum',.9,.62,.1,.55,1.1,.94);for(let i=0;i<5;i++)k.b(i%2?PAL.creme:PAL.vermillon,'tissu',.24,.05,.7,.07+i*.24,1.92,1.25,0,.42);tonneau(k,1.7,0,.9,.8)});COL.push({x,z,r:1.6,h:y+3});OMB.push([x,z,2.6,.5]);LUM.push([x+1,z+1.6,4,1]);
+}
+
+/* place centrale et panneau indicateur */
+{
+  const y=sol(0,21);K.dans(0,y,21,0,1,k=>{k.l(PAL.pierreC,'pierre',[[0,0],[.9,0],[.9,.16],[.6,.26],[.55,.42],[0,.42]],0,-.05,0,16);k.c(PAL.boisF,'bois',.09,.13,3.5,0,.3,0);k.s(PAL.safran,'email',.17,0,3.9,0);
+    [['atelier','Atelier',PAL.vermillon],['fondations','Fondations',PAL.petrole],['parcours','Parcours',PAL.sauge],['studio','Studio Codyz','#C77B1E'],['amphi','Amphithéâtre',PAL.ardoise],['phare','Phare',PAL.vermillon]].forEach((a,i)=>{const L=LX[a[0]],ry=atan2(-(L.z-21),L.x);k.dans(0,3.25-i*.42,0,ry,1,k=>{k.b(a[2],'bois',1.7,.33,.09,.75,0,0);k.b(a[2],'bois',.24,.24,.085,1.6,.03,0,0,0,PI/4);k.texte(a[1],1.35,.78,.165,.055);k.texte(a[1],1.35,.78,.165,-.055,PI)})})});
+  COL.push({x:0,z:21,r:.85,h:y+1});OMB.push([0,21,1.6,.45]);
+}
+
+/* atelier des agents */
+K.dans(AT.x,AT.h,AT.z,AT.ry,1,k=>{
+  for(let i=-4;i<=4;i++)for(let j=0;j<2;j++)k.b((i+j)%2?PAL.bois:PAL.boisC,'bois',1.1,.13,2.34,i*1.13,0,-5.6+j*2.38);
+  for(const x of[-4.9,-1.65,1.65,4.9])for(const z of[-6.6,-2.3]){k.c(PAL.pierre,'pierre',.24,.28,.2,x,.05,z);k.c(PAL.boisF,'bois',.12,.15,3.2,x,.14,z);rond(AT,x,z,.3,4)}
+  for(let i=0;i<18;i++)k.b([PAL.bois,PAL.boisC,'#C98B52'][i%3],'bois',.53,rr(3.05,3.25),.1,-4.6+i*.54,.1,-6.6);
+  rang(AT,-4.6,-6.5,4.6,-6.5,.45,4.6);
+  for(let i=0;i<=14;i++){const a=PI*i/14;for(let j=0;j<4;j++)k.b((i+j)%5===1?'#C93A22':i%5===3?'#F0603F':PAL.vermillon,'email',2.68,.09,.76,-4.02+j*2.68,3.25+sin(a)*1.75,-4.45+cos(a)*2.8,0,atan2(cos(a)*1.75,sin(a)*2.8))}
+  for(const s of[-1,1]){for(let i=0;i<9;i++){const z=-6.7+i*.56,q=(z+4.45)/2.8,h=1.72*sqrt(max(0,1-q*q));if(h>.1)k.b(i%2?PAL.creme:PAL.pierreC,'bois',.09,h,.52,s*4.9,3.25,z)}k.c(PAL.lampe,'lum',.42,.42,.13,s*4.86-(s>0?0:.13)*1,4,-4.45,0,0,-PI/2,18);k.o(PAL.boisF,'bois',.44,.06,s*4.98,4,-4.45,0,PI/2)}
+  for(const y of[1.05,1.85,2.65]){k.b(PAL.boisF,'bois',3.8,.08,.62,-2.6,y,-6.2);for(let i=0;i<6;i++)k.b(choix([PAL.vermillon,PAL.safran,PAL.menthe,PAL.petrole,PAL.creme,PAL.rose]),'email',rr(.3,.46),rr(.28,.5),.42,-4.2+i*.64,y+.08,-6.2,rr(-.1,.1))}
+  k.b(PAL.boisC,'bois',3.4,.13,1,2.5,1,-5.6);for(const x of[1,4])k.b(PAL.boisF,'bois',.16,.95,.8,x,.1,-5.6);
+  k.b(PAL.encre,'metal',.7,.04,.46,2,1.13,-5.5,.2);k.b(PAL.encre,'metal',.7,.46,.04,2.06,1.16,-5.74,.2,-.3);k.b('#8FF0DC','oeil',.6,.36,.05,2.07,1.22,-5.72,.2,-.3);
+  k.c(PAL.vermillon,'email',.1,.09,.2,2.8,1.13,-5.4);k.b(PAL.laiton,'metal',.5,.1,.14,3.5,1.13,-5.6,.5);k.o(PAL.laiton,'metal',.18,.05,3.2,1.2,-5.9,PI/2);
+  for(let i=0;i<5;i++)k.b(i%2?PAL.laiton:PAL.ardoise,'metal',.07,.6,.05,1.4+i*.42,2,-6.5,0,0,rr(-.2,.2));
+  for(const x of[-2.6,2.6]){k.t(PAL.encre,'metal',[[x,4.9,-4.4],[x,4.2,-4.4],[x,3.4,-4.4]],.02,4);k.l(PAL.petrole,'email',[[.34,0],[.36,.03],[.14,.22],[.05,.3],[0,.3]],x,3.1,-4.4,16);k.s(PAL.lampe,'lum',.14,x,3.08,-4.4);lampe(AT,x,-3.8,4,1)}
+  k.b(PAL.encre,'email',3.9,.56,.1,0,2.6,-1.72);k.texte('Atelier des agents',3.4,0,2.88,-1.66);
+  k.l(PAL.pierre,'pierre',[[0,0],[2.55,0],[2.55,.14],[2.4,.22],[0,.22]],0,0,1.9,40);k.o(PAL.safran,'email',2.1,.045,0,.23,1.9,PI/2,0,0,TAU,44);
+  for(let i=0;i<10;i++)k.c(PAL.laiton,'metal',.07,.07,.06,cos(i/10*TAU)*2.3,.2,1.9+sin(i/10*TAU)*2.3,0,0,0,8);
+  rond(AT,0,1.9,2.4,.3);
+  k.b(PAL.ardoise,'metal',.95,.32,.95,4,0,.3);k.b(PAL.safran,'email',.28,4.9,.28,4,.25,.3);for(let i=0;i<8;i++)k.b(PAL.boisF,'bois',.5,.05,.05,4,.7+i*.55,.48);rond(AT,4,.3,.5,5);
+  caisse(k,-5.7,0,-.6,.95,.2);caisse(k,-5.6,.77,-.65,.7,.6,PAL.menthe);caisse(k,-5.5,0,.6,.8,-.3,PAL.rose);tonneau(k,5.7,0,-2.4);tonneau(k,5.9,0,-1.5,.85,PAL.petrole);
+  rond(AT,-5.6,0,.8,1.4);rond(AT,5.8,-2,.7,1);
+});
+lampe(AT,0,2,4.6,.8);
+
+/* fondations */
+const APP=[];
+K.dans(FO.x,FO.h,FO.z,FO.ry,1,k=>{
+  k.c(PAL.pierre,'pierre',7.2,7.3,.55,0,-.3,0,0,0,0,60,.06);k.c('#CFC3AE','pierre',6.7,6.7,.3,0,.2,0,0,0,0,60,.06);k.c(PAL.pierreC,'pierre',6.2,6.2,.3,0,.45,0,0,0,0,60,.06);
+  k.o(PAL.laiton,'metal',5.95,.04,0,.75,0,PI/2,0,0,TAU,64);k.o(PAL.petrole,'email',1.25,.07,0,.76,1.3,PI/2,0,0,TAU,36);
+  k.l(PAL.encre,'email',[[0,0],[.75,0],[.75,.12],[.5,.3],[.42,.7],[0,.7]],0,.74,1.3,20);rond(FO,0,1.3,.8,2.6);
+  const N=[['Suivi des temps',PAL.vermillon],['Événements',PAL.safran],['Tableaux de bord',PAL.petrole],['Investissements',PAL.sauge],['Budget',PAL.rose]];
+  N.forEach((n,i)=>{
+    const a=PI+i*PI/4,x=4.4*cos(a),z=.7+4.2*sin(a),ry=atan2(-x,5.2-z);
+    const vx=x,vz=z-1.3,L=hypot(vx,vz)-2.2;k.b('#8FF0DC','lum',.09,.03,L,vx*.5,.74,1.3+vz*.5,atan2(vx,vz),0,0,.01);
+    k.dans(x,.74,z,ry,1,k=>{
+      maison(k,1.85,1.6,1.6,i%2?PAL.creme:PAL.pierreC,n[1],{ht:.75,porte:PAL.encre});
+      k.b(PAL.encre,'email',1.6,.32,.07,0,1.46,1.14);k.texte(n[0],1.45,0,1.63,1.19);
+      k.c(PAL.laiton,'metal',.04,.05,.75,0,2.4,0);
+      if(i===0){k.c(PAL.creme,'email',.44,.44,.13,0,3.35,-.06,PI/2,0,0,24);k.o(PAL.vermillon,'email',.45,.06,0,3.35,.02);k.b(PAL.encre,'mat',.05,.32,.03,0,3.35,.09);k.b(PAL.encre,'mat',.05,.22,.03,0,3.35,.09,0,0,-1.9)}
+      if(i===1)for(let j=0;j<3;j++){k.s([PAL.vermillon,PAL.safran,PAL.menthe][j],'email',.24,(j-1)*.38,3.45+(j===1?.25:0),0,1,1.2,1);k.t(PAL.creme,'tissu',[[(j-1)*.38,3.2+(j===1?.25:0),0],[(j-1)*.15,2.95,0],[0,2.75,0]],.014,5)}
+      if(i===2){k.b(PAL.encre,'email',1.05,.08,.24,0,3.02,0);for(let j=0;j<4;j++)k.b([PAL.menthe,PAL.safran,PAL.vermillon,PAL.ciel][j],'email',.18,[.3,.55,.42,.8][j],.18,-.36+j*.24,3.08,0)}
+      if(i===3)for(let j=0;j<5;j++)k.c(PAL.laiton,'metal',.36,.36,.11,rr(-.05,.05),3.02+j*.12,0,0,0,0,20);
+      if(i===4){k.o(PAL.vermillon,'email',.36,.12,0,3.45,0,0,0,0,TAU*.62);k.o(PAL.creme,'email',.36,.12,0,3.45,0,0,0,TAU*.63,TAU*.36)}
+    });
+    rond(FO,x,z,1.2,3.4);APP.push(mondial(FO,x,z));lampe(FO,x*.8,z*.7+.6,2.6,.9);
+  });
+});
+lampe(FO,0,1.3,3.4,.8);
+
+/* studio Codyz */
+K.dans(SD.x,SD.h,SD.z,SD.ry,1,k=>{
+  k.b(PAL.pierreC,'pierre',8.8,.3,7,0,-.26,-1.4,0,0,0,.08);
+  k.b(PAL.petrole,'email',7,4.9,3,0,0,-3,0,0,0,.35);for(const y of[.35,4.4])k.b(PAL.laiton,'metal',7.08,.13,3.08,0,y,-3,0,0,0,.05);
+  for(let i=0;i<4;i++)k.b(i%2?PAL.creme:PAL.pierreC,'bois',6.7-i*.02,.3,2.9*(1-i/4.4),0,4.85+i*.29,-3);
+  k.dans(0,0,-3,0,1,k=>toiture(k,7.5,3.8,1.3,PAL.safran,4.92));
+  k.b(PAL.encre,'email',5.35,3.55,.4,0,1.22,-1.45,0,0,0,.14);k.b(PAL.laiton,'metal',5.6,.12,.5,0,1.1,-1.42);
+  for(const x of[-1.4,1.4])k.b(PAL.encre,'metal',.12,.9,.12,x,5.5,-1.6);k.b(PAL.vermillon,'email',3.7,.9,.22,0,6.05,-1.6,0,0,0,.1);k.texte('Codyz AI',3.2,0,6.5,-1.47);k.texte('Codyz AI',3.2,0,6.5,-1.73,PI);
+  k.l(PAL.creme,'email',[[0,0],[.95,0],[1,.1],[1,3.1],[.94,3.2],[.6,3.75],[0,3.95]],-4.55,0,-2.8,24);for(const y of[.5,1.7,2.9])k.o(PAL.laiton,'metal',1.01,.045,-4.55,y,-2.8,PI/2);
+  k.l(PAL.vermillon,'email',[[.2,0],[.24,.4],[.6,.9],[.62,.98],[.5,.92],[.12,.4],[.1,0]],-4.55,3.85,-2.8,20);
+  k.t(PAL.laiton,'metal',[[-3.7,2.4,-2.2],[-3.2,2.5,-1.3],[-3.1,1.6,-1.1],[-3.1,.6,-1.3]],.12,18,8);k.t(PAL.vermillon,'email',[[3.3,3.9,-1.6],[3.9,4,-1.2],[4.2,3,-1.4],[4.2,.2,-1.6]],.13,20,8);
+  for(let i=0;i<4;i++)k.c(PAL.lampe,'lum',.09,.09,.06,3.05,2.7+i*.32,-1.52,PI/2,0,0,10);
+  k.b(PAL.bois,'bois',2.3,.12,1,-2.7,.85,.9,.25,.12);for(const x of[-3.5,-1.95])k.b(PAL.boisF,'bois',.14,.85,.6,x,0,.9+(x<-3?.2:-.2),.25);
+  for(let r=0;r<3;r++)for(let c=0;c<8;c++)k.b(c===7&&r===1?PAL.vermillon:PAL.creme,'email',.18,.08,.18,-3.5+c*.22+r*.03,1-r*.03,.85+r*.23-c*.055,.25,.12,0,.03);
+  k.b(PAL.ardoise,'metal',1,.4,3.2,2.9,.2,.5);k.b(PAL.encre,'tissu',.84,.06,3.3,2.9,.58,.5);for(let i=0;i<4;i++){k.b(PAL.blanc,'email',.62,.06,.5,2.9,.64,-.6+i*.75,rr(-.1,.1));k.b(choix([PAL.vermillon,PAL.safran,PAL.petrole]),'email',.5,.03,.18,2.9,.69,-.72+i*.75)}
+  lanterne(k,-3.9,0,1.5,1.4);caisse(k,4.4,0,-3,.8,.3);
+});
+rang(SD,-3.1,-3,3.1,-3,1.5,6.4);rond(SD,-4.55,-2.8,1.1,4.6);rond(SD,-2.7,.9,1,1.1);rang(SD,2.9,-.8,2.9,1.8,.6,.8);
+lampe(SD,0,1.2,5.6,1.2);lampe(SD,-3.9,1.5,3,1);
+
+/* amphithéâtre */
+K.dans(AM.x,AM.h,AM.z,AM.ry,1,k=>{
+  k.c(PAL.pierre,'pierre',2.62,2.7,.5,0,-.24,0,0,0,0,40,.05);for(let i=0;i<9;i++)k.b(i%2?PAL.bois:PAL.boisC,'bois',.52,.06,2*sqrt(max(.1,6-pow((i-4)*.54,2))),(i-4)*.54,.23,0,0,0,0,.02);
+  for(let t=0;t<4;t++){const r=4+t*1.15,n=11+t*3;for(let i=0;i<n;i++){const a=-PI+(i+.5)*PI/n,al=i===floor(n/2),ry=atan2(cos(a),sin(a));k.b(al?PAL.pierre:i%2?PAL.pierreC:'#D6CAB6','pierre',PI*(r+.55)/n*.985,.7+t*.45,1.17,r*cos(a),-.27,r*sin(a),ry,0,0,.05);if(!al)k.b([PAL.vermillon,PAL.safran,PAL.menthe,PAL.ciel][(i+t)%4],'tissu',PI*r/n*.72,.06,.5,(r-.1)*cos(a),.43+t*.45,(r-.1)*sin(a),ry,0,0,.025)}}
+  k.dans(-1.55,.28,.9,-.5,1,k=>{for(const x of[-.75,.75]){k.b(PAL.boisF,'bois',.1,1.9,.1,x,0,0);k.b(PAL.boisF,'bois',.1,.08,.8,x,0,0)}k.b(PAL.bois,'bois',1.75,1.2,.1,0,.65,0);k.b('#1F4B45','mat',1.58,1.02,.14,0,.74,0);['Cadrer','Déléguer','Vérifier'].forEach((s,i)=>{k.texte(s,1.2,0,1.52-i*.3,.08);k.texte(s,1.2,0,1.52-i*.3,-.08,PI)})});
+  const m=[];for(let i=0;i<=6;i++){const a=-PI+i*PI/6,x=8.5*cos(a),z=8.5*sin(a);m.push([x,z]);k.c(PAL.boisF,'bois',.08,.12,4.6,x,-.2,z);k.s(PAL.laiton,'metal',.12,x,4.45,z);rond(AM,x,z,.2,4)}
+  for(let i=0;i<6;i++){const a=m[i],b=m[i+1];k.t(PAL.encre,'mat',[[a[0],4.3,a[1]],[(a[0]+b[0])/2,3.6,(a[1]+b[1])/2],[b[0],4.3,b[1]]],.018,10,4);for(let j=1;j<7;j++){const t=j/7;k.s(PAL.lampe,'lum',.09,lerp(a[0],b[0],t),4.22-sin(t*PI)*.7,lerp(a[1],b[1],t),1,1.2,1,8)}}
+});
+for(let i=0;i<5;i++){const a=-PI+(i+.5)*PI/5;lampe(AM,6.4*cos(a),6.4*sin(a),3.8,.7)}lampe(AM,0,.5,3.6,.9);rond(AM,-1.55,.9,.6,2);
+
+/* observatoire */
+K.dans(OB.x,OB.h,OB.z,OB.ry,1,k=>{
+  k.c(PAL.pierre,'pierre',3.7,3.9,.4,0,-.2,0,0,0,0,40,.06);
+  k.l(PAL.creme,'pierre',[[0,.1],[3.15,.1],[3.1,.3],[3,2.6],[3.2,2.75],[3.2,2.95],[0,2.95]],0,0,0,40);k.o(PAL.laiton,'metal',3.18,.08,0,2.95,0,PI/2,0,0,TAU,48);k.o(PAL.petrole,'email',3.08,.07,0,.55,0,PI/2,0,0,TAU,48);
+  for(let i=0;i<8;i++){const a=i/8*TAU;if(i!==0){k.dans(sin(a)*3.03,1.2,cos(a)*3.03,a,1,k=>fenetre(k,0,0,0,0,.5,.75))}k.b(PAL.pierre,'pierre',.34,2.6,.3,sin(a+.39)*3.05,.1,cos(a+.39)*3.05,a+.39)}
+  k.b(PAL.boisF,'bois',1.25,2,.3,0,.1,3);k.b(PAL.petrole,'bois',1,1.8,.3,0,.12,3.08);k.s(PAL.laiton,'metal',.05,.32,1,3.26);k.b(PAL.pierreC,'pierre',1.6,.16,.8,0,0,3.6);
+  k.b(PAL.encre,'email',2.5,.46,.12,0,2.2,3.2);k.texte('Observatoire',2.2,0,2.43,3.27);
+  lanterne(k,-1.1,0,3.9,1.3);lanterne(k,1.1,0,3.9,1.3);
+  k.dans(4.2,0,2.4,-.5,1,k=>{for(let i=0;i<3;i++)k.t(PAL.boisF,'bois',[[0,1.1,0],[cos(i*2.1)*.25,.5,sin(i*2.1)*.25],[cos(i*2.1)*.5,0,sin(i*2.1)*.5]],.035,5);k.c(PAL.laiton,'metal',.11,.14,1,0,1.02,-.3,.95);k.c(PAL.encre,'metal',.15,.15,.14,0,1.55,.46,.95)});
+});
+rond(OB,0,0,3.7,6.4);rond(OB,4.2,2.4,.4,1.4);lampe(OB,0,4,4.4,1.1);
+
+/* phare */
+K.dans(PH.x,PH.h,PH.z,PH.ry,1,k=>{
+  k.c(PAL.pierre,'pierre',2.2,2.5,.6,0,-.3,0,0,0,0,32,.08);
+  for(let i=0;i<6;i++){const a=lerp(1.62,1.04,i/6),b=lerp(1.62,1.04,(i+1)/6);k.c(i%2?PAL.vermillon:PAL.creme,'email',b,a,1.35,0,.25+i*1.32,0,0,0,0,32,.02)}
+  k.b(PAL.boisF,'bois',.95,1.7,.4,0,.28,1.45);k.b(PAL.petrole,'bois',.75,1.52,.4,0,.29,1.5);k.b(PAL.pierreC,'pierre',1.3,.2,.6,0,.05,1.9);
+  for(let i=0;i<3;i++){const a=i*1.5+.5,y=2.7+i*1.75,r=1.62-.08*y;k.dans(sin(a)*r,y,cos(a)*r,a,1,k=>fenetre(k,0,0,0,0,.36,.5))}
+  k.l(PAL.encre,'metal',[[0,0],[1.05,0],[1.6,.3],[1.62,.44],[0,.44]],0,8.1,0,32);for(let i=0;i<14;i++)k.c(PAL.encre,'metal',.03,.03,.7,cos(i/14*TAU)*1.5,8.5,sin(i/14*TAU)*1.5,0,0,0,6);k.o(PAL.laiton,'metal',1.5,.045,0,9.2,0,PI/2,0,0,TAU,32);
+  k.c(PAL.lampe,'lum',.62,.62,1.15,0,8.54,0,0,0,0,20);for(let i=0;i<8;i++)k.b(PAL.encre,'metal',.06,1.2,.06,cos(i/8*TAU)*.7,8.52,sin(i/8*TAU)*.7);
+  k.l(PAL.vermillon,'email',[[0,0],[1.02,0],[1,.08],[.6,.5],[.18,.82],[0,.9]],0,9.7,0,28);k.s(PAL.laiton,'metal',.16,0,10.7,0);k.c(PAL.laiton,'metal',.02,.03,.7,0,10.8,0);
+  k.dans(-3.1,0,-.7,.35,1,k=>maison(k,2.2,1.9,1.7,PAL.creme,PAL.petrole,{ht:.95,porte:PAL.vermillon}));
+  for(let i=0;i<9;i++){const a=-2.6+i*.4;k.b(PAL.blanc,'bois',.09,.75,.09,sin(a+PI)*5,-.05,cos(a+PI)*5);}
+  k.b(PAL.boisF,'bois',.1,1,.1,2.6,0,2.6);k.b(PAL.safran,'email',.6,.36,.36,2.6,1,2.6,.3);k.b(PAL.encre,'mat',.36,.04,.02,2.65,1.2,2.79,.3);
+});
+rond(PH,0,0,2.1,10);rond(PH,-3.1,-.7,1.45,3);rond(PH,2.6,2.6,.3,1.3);lampe(PH,0,2.4,5.5,1.2);
+
+/* stèles du parcours */
+ST.forEach((s,i)=>{const y=sol(s[0],s[1]);K.dans(s[0],y,s[1],.75,1,k=>{
+  k.c(PAL.pierre,'pierre',.95,1.05,.3,0,-.1,0,0,0,0,24,.05);k.b(PAL.pierreC,'pierre',1.7,1.35,.42,0,.18,0,0,0,0,.16);k.b([PAL.vermillon,PAL.safran,PAL.petrole,PAL.sauge,PAL.encre][i],'email',1.46,.56,.46,0,.66,0,0,0,0,.09);
+  const c=i===1?'#0E2B30':'#F6EAD2';k.texte(s[2],1.3,0,.94,.24,0,0,c);k.texte(s[2],1.3,0,.94,-.24,PI,0,c);
+  if(i===0){k.s(PAL.lampe,'lum',.3,0,2,0,1,1.1,1);k.c(PAL.laiton,'metal',.16,.13,.22,0,1.52,0)}
+  if(i===1){k.b(PAL.encre,'metal',.9,.05,.58,0,1.53,.1);k.b(PAL.encre,'metal',.9,.6,.05,0,1.56,-.2,0,-.2);k.b('#8FF0DC','oeil',.78,.48,.06,0,1.61,-.19,0,-.2)}
+  if(i===2){for(let j=0;j<3;j++)k.b(j%2?PAL.creme:PAL.ciel,'email',.36,.5+j*.22,.36,-.4+j*.4,1.52,0);k.c(PAL.vermillon,'email',.07,.09,.5,.4,2.4,0)}
+  if(i===3){k.b(PAL.safran,'email',.72,.52,.56,0,1.55,0,0,0,0,.14);k.b(PAL.encre,'email',.56,.3,.1,0,1.66,.26);for(const q of[-.14,.14])k.s('#8FF0DC','oeil',.055,q,1.81,.32);k.c(PAL.laiton,'metal',.02,.02,.24,0,2.05,0);k.s(PAL.vermillon,'email',.07,0,2.32,0)}
+  if(i===4){k.c(PAL.boisF,'bois',.045,.06,1.5,0,1.5,0);k.f(PAL.vermillon,'tissu',(u,v)=>[u*.95,2.35+v*.55,sin(u*5)*.1],10,4)}
+});COL.push({x:s[0],z:s[1],r:.95,h:y+1.6});OMB.push([s[0],s[1],1.7,.4]);LUM.push([s[0],s[1],2.6,.7])});
+
+/* pont */
+{
+  const ry=atan2(PONT.dx,PONT.dz);
+  for(let i=0;i<23;i++){const u=-4+(i+.5)*8/23,y=1.45+.62*cos(u/4*PI/2),p=.62*PI/8*sin(u/4*PI/2);K.b(i%3?PAL.bois:PAL.boisC,'bois',3.2,.12,.33,PONT.x+u*PONT.dx,y,PONT.z+u*PONT.dz,ry,p)}
+  for(const s of[-1,1]){const at=(u,h)=>[PONT.x+u*PONT.dx+s*1.55*PONT.dz,1.5+.62*cos(u/4*PI/2)+h,PONT.z+u*PONT.dz-s*1.55*PONT.dx];K.t(PAL.vermillon,'bois',[-4.2,-2,0,2,4.2].map(u=>at(u,.85)),.075,24,8);K.t(PAL.boisF,'bois',[-4.2,-2,0,2,4.2].map(u=>at(u,-.12)),.13,20,8);for(let u=-4;u<=4;u+=1.33){const a=at(u,-.1);K.c(PAL.vermillon,'bois',.07,.08,1,...a);COL.push({x:a[0],z:a[2],r:.2,h:0})}}
+  LUM.push([PONT.x,PONT.z,3,.5]);
+}
+/* dalles musicales */
+const DAL=[];for(let i=0;i<5;i++){const x=-15.6+i*1.45,z=8.6-i*.42,y=sol(x,z);K.c(PAL.pierre,'pierre',.66,.72,.2,x,y-.12,z,0,0,0,20);K.c([PAL.vermillon,PAL.safran,PAL.menthe,PAL.ciel,PAL.rose][i],'email',.52,.55,.09,x,y+.05,z,0,0,0,20);DAL.push([x,z,y])}
+
+/* petits aménagements */
+banc(MONDE,3.4,24.2,-2.5);banc(MONDE,-4.2,24.4,2.4);banc(MONDE,5.4,6.6,1.9);banc(MONDE,-7.6,.3,.4);banc(PH,3.6,-1.6,2.2);
+{const x=-31,z=9.5,y=sol(x,z);K.dans(x,y,z,.9,1,k=>{for(let i=0;i<3;i++){k.b(PAL.boisF,'bois',3,.3,.95,0,0,-1.5+i*1.5);k.b('#5B4232','pierre',2.8,.08,.78,0,.26,-1.5+i*1.5);for(let j=0;j<6;j++){const X=-1.2+j*.48,Z=-1.5+i*1.5;if(i===0)k.s('#6FA54A','mat',.19,X,.45,Z,1,.8,1,9);if(i===1){k.s(PAL.vermillon,'email',.13,X,.48,Z,1,.95,1,9);k.c('#4F8A4C','mat',.02,.03,.3,X,.3,Z,.2,0,0,5)}if(i===2)k.c('#E88A2C','mat',.02,.1,.26,X,.3,Z,0,0,0,7)}}});COL.push({x,z,r:1.9,h:y+.5})}
+for(let i=0;i<58;i++){const t=rnd()*TAU,b=bord(t)-rr(.6,1.6),x=cos(t)*b,z=sin(t)*b;if(abs(x)<5&&z>0||dEau(x,z)<1.4)continue;K.rocher(choix(['#B8AB98','#9FA39A','#C4A98C']),x,sol(x,z)+.1,z,rr(.3,.95))}
+for(let i=0;i<26;i++){const t=rnd()*TAU,r=LAC.r+rr(.2,1),x=LAC.x+cos(t)*r,z=LAC.z+sin(t)*r;if(dEau(x,z)<-.4)continue;K.rocher('#A9A695',x,sol(x,z)+.05,z,rr(.2,.55),.6)}
+for(let i=0;i<16;i++){const a=rnd()*TAU,r=rr(1.2,4),x=LAC.x+cos(a)*r,z=LAC.z+sin(a)*r;K.c('#5E9A58','mat',.34,.32,.04,x,EAU,z,0,0,0,12);if(i%4===0)for(let j=0;j<6;j++)K.s(PAL.rose,'mat',.11,x+cos(j)*.09,EAU+.12,z+sin(j)*.09,.6,1.3,.6,7)}
+const loin=(x,z,r)=>!COL.some(c=>hypot(c.x-x,c.z-z)<c.r+r);
+for(const k in RT)for(let i=6,s=1;i<RT[k].length-3;i+=14,s=-s){const p=RT[k][i],q=RT[k][i+1],l=hypot(q[0]-p[0],q[1]-p[1])||1,x=p[0]-(q[1]-p[1])/l*1.75*s,z=p[1]+(q[0]-p[0])/l*1.75*s;if(recul(x,z)>2&&dEau(x,z)>1.8&&loin(x,z,1)&&hypot(x-FO.x,z-FO.z)>7.8&&hypot(x-AM.x,z-AM.z)>8.8&&Object.values(RT).every(P=>P.every(a=>hypot(a[0]-x,a[1]-z)>1.35)))lampadaire(x,z)}
+{const m=new T.Mesh(K.geo(),mToy);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
+
+/* ---------- textures du sol ---------- */
+await avance(.36,'Herbe, eau et lumière');
+const toile=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:w<500})]};
+const SECRETS=[2.45,-.27,PI+.12,-1.2,1.33].map(t=>{const b=bord(t)-3.2;return{x:cos(t)*b,z:sin(t)*b,pris:false}});
+const MOULIN=[-12.4,-3.4];
+const disques=[[AT.x,AT.z,7],[FO.x,FO.z,7.9],[SD.x,SD.z,6.8],[AM.x,AM.z,8.4],[OB.x,OB.z,5],[PH.x,PH.z,4.6],[0,21,3.2],[0,35,3.6],[-6.6,33,2.2]];
+const[mc,mx]=toile(384);mx.fillStyle='#000';mx.fillRect(0,0,384,384);mx.fillStyle=mx.strokeStyle='#fff';
+const rondM=(x,z,r)=>{mx.beginPath();mx.arc((x+48)*4,(z+48)*4,r*4,0,TAU);mx.fill()};
+for(const k in RT)for(const p of RT[k])rondM(p[0],p[1],1.12+.25*vn(p[0],p[1]));
+for(const d of disques)rondM(d[0],d[1],d[2]-.5);for(const c of COL)rondM(c.x,c.z,c.r+.1);for(const d of DAL)rondM(d[0],d[1],.8);
+const md=mx.getImageData(0,0,384,384).data,pris=(x,z)=>{const i=floor((x+48)*4),j=floor((z+48)*4);return i<0||j<0||i>383||j>383?1:md[(j*384+i)*4]/255};
+const H1=new C('#86A84A'),H2=new C('#BDBF5C'),H3=new C('#4E8A50'),SAB=new C('#E6CF9C'),TER=new C('#A58A62');
+const teinteH=(x,z,c)=>{const n=fbm(x*.09+30,z*.09+7),m=vn(x*.16+3,z*.16+40);return c.copy(H1).lerp(H2,ss(.5,.72,n)*.8).lerp(H3,ss(.48,.28,n)*.85).multiplyScalar(.88+.24*m)};
+{
+  const n=256,[b,bx]=toile(n),im=bx.createImageData(n,n),c=new C();
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5)/n*96-48,z=(j+.5)/n*96-48;teinteH(x,z,c);c.multiplyScalar(.86);const e=dEau(x,z);if(e<1.4)c.lerp(SAB,ss(1.4,.5,e));if(e<-.6)c.lerp(TER,ss(-.6,-2.4,e)*.7);const r=recul(x,z);if(r<1.4)c.lerp(TER,ss(1.4,0,r)*.8);const h=c.getHex(),o=(j*n+i)*4;im.data[o]=h>>16;im.data[o+1]=h>>8&255;im.data[o+2]=h&255;im.data[o+3]=255}
+  bx.putImageData(im,0,0);
+  const[s,g]=toile(Q.sol),e=Q.sol/96;g.imageSmoothingQuality='high';g.drawImage(b,0,0,Q.sol,Q.sol);
+  const d=(x,z,r,f)=>{g.fillStyle=f;g.beginPath();g.arc((x+48)*e,(z+48)*e,max(.4,r*e),0,TAU);g.fill()};
+  for(const[p,f]of[[.34,'#9C9A54'],[.16,'#C7AE78'],[0,'#DEC898']]){
+    for(const k in RT)for(const q of RT[k]){d(q[0],q[1],1.05+p+.3*vn(q[0]*1.3,q[1]*1.3),f);d(q[0]+rr(-.7,.7),q[1]+rr(-.7,.7),.55+p,f)}
+    for(const D of disques){d(D[0],D[1],D[2]-.7+p,f);for(let i=0;i<46;i++){const a=i/46*TAU;d(D[0]+cos(a)*(D[2]-.9),D[1]+sin(a)*(D[2]-.9),.35+p+.5*vn(i*.7,D[0]),f)}}
+  }
+  for(let i=0;i<5200;i++){const x=rr(-44,44),z=rr(-44,44);if(pris(x,z)>.5)d(x,z,rr(.03,.13),choix(['#C9B184','#EAD9B0','#B9A27A','#D3BC8E','#F1E3C1']))}
+  for(let i=0;i<7000;i++){const x=rr(-44,44),z=rr(-44,44);if(pris(x,z)<.5&&dEau(x,z)>1.3){g.fillStyle=choix(['#6f973f55','#a9b85444','#4d874c44']);g.fillRect((x+48)*e,(z+48)*e,rr(1,3),rr(2,7))}}
+  const o=(x,z,r,a)=>{const X=(x+48)*e,Z=(z+48)*e,q=g.createRadialGradient(X,Z,0,X,Z,r*e);q.addColorStop(0,`rgba(38,48,42,${a})`);q.addColorStop(.55,`rgba(38,48,42,${a*.55})`);q.addColorStop(1,'rgba(38,48,42,0)');g.fillStyle=q;g.fillRect(X-r*e,Z-r*e,r*e*2,r*e*2)};
+  for(const q of OMB)o(...q);
+  var texSol=new T.CanvasTexture(s);texSol.colorSpace=T.SRGBColorSpace;texSol.anisotropy=bas?4:8;
+  const[l,lx]=toile(512),k=512/96;lx.fillStyle='#000';lx.fillRect(0,0,512,512);lx.globalCompositeOperation='lighter';
+  for(const[x,z,r,a]of LUM){const X=(x+48)*k,Z=(z+48)*k,q=lx.createRadialGradient(X,Z,0,X,Z,r*k);q.addColorStop(0,`rgba(255,186,96,${.85*a})`);q.addColorStop(.35,`rgba(236,140,62,${.4*a})`);q.addColorStop(1,'rgba(160,70,20,0)');lx.fillStyle=q;lx.fillRect(X-r*k,Z-r*k,r*k*2,r*k*2)}
+  U.lm.value=new T.CanvasTexture(l);
+}
+{
+  const NS=340,NR=94,P=[],W=[],I=[];
+  for(let j=0;j<=NR;j++)for(let i=0;i<=NS;i++){const t=i/NS*TAU,r=bord(t)*j/NR,x=cos(t)*r,z=sin(t)*r;P.push(x,sol(x,z),z);W.push((x+48)/96,1-(z+48)/96)}
+  for(let j=0;j<NR;j++)for(let i=0;i<NS;i++){const a=j*(NS+1)+i,b=a+1,c=a+NS+1,d=c+1;I.push(a,b,c,b,d,c)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(W,2));g.setIndex(I);g.computeVertexNormals();
+  const m=new T.MeshStandardMaterial({map:texSol,roughness:1,metalness:0});
+  m.onBeforeCompile=s=>{s.uniforms.uB=U.bruit;eclaire(s);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uB;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=.8+.4*texture2D(uB,vWp.xz*.31).g;')};
+  const o=new T.Mesh(g,m);o.receiveShadow=true;scene.add(o);
+}
+{
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(EP,3));g.setAttribute('normal',new T.Float32BufferAttribute(EN,3));g.setAttribute('uv',new T.Float32BufferAttribute(EU,2));g.setIndex(EI);
+  const t=new T.CanvasTexture(atl);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.onBeforeCompile=eclaire;scene.add(new T.Mesh(g,m));
+}
+
+/* ---------- végétation ---------- */
+function touffe(k,x,y,z,r,c1,c2,n=80){
+  const g=new T.SphereGeometry(1,12,9),p=g.attributes.position,o=rnd()*40;for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i);_v.multiplyScalar(.8+.3*vn(_v.x*2+o,_v.z*2+_v.y*2+o));p.setXYZ(i,_v.x,_v.y,_v.z)}
+  const a=new C(c1),b=new C(c2),cc=new C(),f=(X,Y)=>cc.copy(a).lerp(b,clamp(Y*.55+.45,0,1));k.add(g,f,'mat',x,y,z,0,0,0,r,r*.86,r);
+  const P=[],N=[],d=new V3(),u=new V3(),w=new V3();
+  for(let i=0;i<n;i++){d.set(rr(-1,1),rr(-.75,1),rr(-1,1)).normalize();u.set(rr(-1,1),rr(-1,1),rr(-1,1)).cross(d).normalize();w.copy(d).cross(u).addScaledVector(d,.55).normalize();const s=rr(.17,.3),q=[[0,0],[.5,.5],[0,1.1],[-.5,.5]].map(e=>[0,1,2].map(j=>d.getComponent(j)*.94+u.getComponent(j)*e[0]*s+w.getComponent(j)*e[1]*s));for(const e of[0,1,2,0,2,3]){P.push(...q[e]);N.push(d.x,d.y,d.z)}}
+  const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(P,3));h.setAttribute('normal',new T.Float32BufferAttribute(N,3));k.add(h,f,'mat',x,y,z,0,0,0,r,r*.86,r);
+}
+const essence=fn=>{const k=new Kit();fn(k);return k.geo()};
+const ESS=[
+essence(k=>{k.t(PAL.boisF,'bois',[[0,-.2,0],[.06,.7,.03],[-.05,1.5,0],[.02,2.3,0]],.15,8,7);k.t(PAL.boisF,'bois',[[0,1.3,0],[.4,1.8,.1],[.7,2.2,.15]],.07,5,5);[[0,2.75,0,1.15],[.75,2.35,.25,.75],[-.7,2.4,.2,.8],[.1,2.3,-.75,.78],[.15,3.45,.1,.75]].forEach(a=>touffe(k,...a,'#4F8045','#A8BF55',62))}),
+essence(k=>{k.c(PAL.boisF,'bois',.12,.18,1.3,0,-.2,0);for(let i=0;i<5;i++){const r=1.3-i*.23;k.l((x,y)=>new C('#28564A').lerp(new C('#5E9068'),clamp(1-y*1.1,0,1)),'mat',[[.05,.02],[r*.8,-.08],[r,0],[r*.6,.42],[.08,.95],[0,1]],0,.8+i*.66,0,11,0,i)}}),
+essence(k=>{k.t('#E7DFD0','bois',[[0,-.2,0],[-.08,1,0],[.08,2,.05],[0,3,0]],.1,8,7);[[0,3.1,0,.85],[.5,2.6,.2,.6],[-.45,2.7,-.2,.62],[.05,3.8,0,.55]].forEach(a=>touffe(k,...a,'#C9702F','#F5BE55',58))}),
+essence(k=>{[[0,.3,0,.6],[.5,.22,.15,.42],[-.4,.24,.22,.44]].forEach(a=>touffe(k,...a,'#4B7F4C','#93B356',40));for(let i=0;i<7;i++)k.s(PAL.vermillon,'email',.05,cos(i*2.4)*.45,.45+.2*sin(i*3),sin(i*2.4)*.45,1,1,1,6)})];
+const visee=(x,z)=>LIEUX.some(L=>L.id!=='phare'&&dSeg(x,z,[L.cam[0][0],L.cam[0][2]],[L.cam[1][0],L.cam[1][2]])<2.7);
+const PL=[[],[],[],[]],obst=[];
+const libre=(x,z,e)=>recul(x,z)>e+1.3&&dEau(x,z)>1.7+e*.3&&[[0,0],[e,0],[-e,0],[0,e],[0,-e]].every(q=>pris(x+q[0],z+q[1])<.5)&&!SECRETS.some(s=>hypot(s.x-x,s.z-z)<1.6)&&hypot(x-MOULIN[0],z-MOULIN[1])>2.6;
+const planter=(e,x,z,s)=>{PL[e].push([x,z,s]);obst.push([x,z,e<3?1.9*s:.8]);if(e<3)COL.push({x,z,r:.32*s,h:0,arbre:1})};
+planter(0,-9.5,-9.5,2.1);
+{const nA=110*Q.arb|0;let n=0;for(let i=0;i<5000&&n<nA;i++){const x=rr(-42,42),z=rr(-42,42),s=rr(.75,1.35);if(!libre(x,z,1.2)||visee(x,z)||obst.some(o=>hypot(o[0]-x,o[1]-z)<o[2]+1.1*s))continue;const q=vn(x*.07+9,z*.07+2);planter(z<-12||q>.62?1:q<.36?2:0,x,z,s);n++}
+n=0;for(let i=0;i<3000&&n<70*Q.arb;i++){const x=rr(-42,42),z=rr(-42,42);if(!libre(x,z,.5)||obst.some(o=>hypot(o[0]-x,o[1]-z)<.9))continue;planter(3,x,z,rr(.7,1.3));n++}}
+const _o=new T.Object3D(),_cc=new C();
+ESS.forEach((g,e)=>{const m=new T.InstancedMesh(g,mFeuille,PL[e].length);PL[e].forEach((p,i)=>{_o.position.set(p[0],sol(p[0],p[1])-.05,p[1]);_o.rotation.set(rr(-.04,.04),rnd()*TAU,rr(-.04,.04));_o.scale.set(p[2],p[2]*rr(.9,1.15),p[2]);_o.updateMatrix();m.setMatrixAt(i,_o.matrix);m.setColorAt(i,_cc.setRGB(rr(.88,1.12),rr(.9,1.08),rr(.85,1.05)))});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m)});
+{
+  const P=[],N=[],KK=[],nb=bas?6:7;for(let i=0;i<nb;i++){const a=i*2.4,r=.05+.19*sqrt(i/nb),x=cos(a)*r,z=sin(a)*r,f=rnd()*PI,w=.034,h=rr(.24,.46),px=cos(f)*w,pz=sin(f)*w,lx=rr(-.1,.1),lz=rr(-.1,.1);
+    const v=[[x-px,-.04,z-pz],[x+px,-.04,z+pz],[x-px*.8+lx*.35,h*.55,z-pz*.8+lz*.35],[x+px*.8+lx*.35,h*.55,z+pz*.8+lz*.35],[x+lx,h,z+lz]];for(const q of[0,1,2,1,3,2,2,3,4]){P.push(...v[q]);N.push(lx,1,lz);const c=q<2?.6:q<4?.95:1.3;KK.push(c,c,c*.9)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(KK,3));
+  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uPl=U.pl;eclaire(s);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;uniform vec3 uPl;').replace('#include <begin_vertex>',`#include <begin_vertex>
+      vec2 b_=instanceMatrix[3].xz;float f_=max(position.y,0.);f_*=f_*3.;
+      vec2 v_=vec2(.12+.17*sin(uT*1.4+b_.x*.32+b_.y*.2),.13*cos(uT*1.1+b_.y*.35))+.05*sin(uT*4.+b_.yx*2.);
+      vec2 d_=b_-uPl.xz;v_+=normalize(d_+.001)*smoothstep(1.,.2,length(d_))*1.1;
+      transformed+=transpose(mat3(instanceMatrix))*vec3(v_.x,-.25*length(v_),v_.y)*f_;`);
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};
+  const M=new T.InstancedMesh(g,m,Q.herbe);let n=0;
+  for(let i=0;i<Q.herbe*4&&n<Q.herbe;i++){const t=rnd()*TAU,r=sqrt(rnd())*bord(t),x=cos(t)*r,z=sin(t)*r;if(pris(x,z)>.5||dEau(x,z)<1||recul(x,z)<.35)continue;_o.position.set(x,sol(x,z),z);_o.rotation.set(0,rnd()*TAU,0);_o.scale.setScalar(rr(.75,1.3));_o.updateMatrix();M.setMatrixAt(n,_o.matrix);M.setColorAt(n,teinteH(x,z,_cc).multiplyScalar(rr(.95,1.2)));n++}
+  M.count=n;M.receiveShadow=true;M.frustumCulled=false;scene.add(M);
+}
+const teinter=(m,cols)=>{const a=new Float32Array(cols.length*3);cols.forEach((c,i)=>{_cc.set(c);a.set([_cc.r,_cc.g,_cc.b],i*3)});m.geometry.setAttribute('aTeinte',new T.InstancedBufferAttribute(a,3))};
+{
+  const g=essence(k=>{k.c('#5E9148','mat',.012,.018,.4,0,0,0,0,0,0,5);for(let i=0;i<5;i++)k.s('#fff','teinte',.062,cos(i*1.257)*.075,.41,sin(i*1.257)*.075,1,.55,1,6);k.s(PAL.safran,'email',.045,0,.43,0,1,.8,1,6)});
+  const L=[];for(let i=0;i<9000&&L.length<(bas?260:520);i++){const x=rr(-42,42),z=rr(-42,42);if(vn(x*.24+60,z*.24)<.55||pris(x,z)>.5||dEau(x,z)<1.2||recul(x,z)<1)continue;L.push([x,z])}
+  const m=new T.InstancedMesh(g,mRobot,L.length);L.forEach((p,i)=>{_o.position.set(p[0],sol(p[0],p[1]),p[1]);_o.rotation.set(rr(-.2,.2),rnd()*6,rr(-.2,.2));_o.scale.setScalar(rr(.8,1.4));_o.updateMatrix();m.setMatrixAt(i,_o.matrix)});teinter(m,L.map(p=>[PAL.blanc,PAL.rose,PAL.vermillon,'#F5D768','#B9A3E0'][floor(vn(p[0]*.12,p[1]*.12+30)*4.99)]));m.frustumCulled=false;m.receiveShadow=true;scene.add(m);
+}
+
+/* ---------- eau, ciel et nuages ---------- */
+await avance(.62,'Ciel et nuages');
+const FOG={uFc:{value:scene.fog.color},uFd:V(.0078)},gFog='uniform vec3 uFc;uniform float uFd;vec3 brume(vec3 c,float d){return mix(c,uFc,1.-exp(-uFd*uFd*d*d));}';
+const uni=o=>Object.assign({uT:U.t,uB:U.bruit,uSun:U.sun,uCs:U.cs,uHaut:U.haut,uMil:U.milieu,uHor:U.hor,uNl:U.nl,uNo:U.no,uNuit:U.nuit},FOG,o||{});
+const gU='uniform float uT;uniform sampler2D uB;uniform vec3 uSun;uniform vec3 uCs;uniform vec3 uHaut;uniform vec3 uMil;uniform vec3 uHor;uniform vec3 uNl;uniform vec3 uNo;uniform float uNuit;'+gFog;
+{
+  const P=[],E=[],I=[],ix={},pt=(i,j)=>{const k=i+'_'+j;if(!(k in ix)){const x=5+i*.5,z=-4+j*.5;ix[k]=E.length;P.push(x,EAU,z);E.push(dEau(x,z))}return ix[k]};
+  for(let i=0;i<82;i++)for(let j=0;j<36;j++){const x=5.25+i*.5,z=-3.75+j*.5;if(dEau(x,z)<1.6&&recul(x,z)>-.25){const a=pt(i,j),b=pt(i+1,j),c=pt(i,j+1),d=pt(i+1,j+1);I.push(a,c,b,b,c,d)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('aE',new T.Float32BufferAttribute(E,1));g.setIndex(I);
+  scene.add(new T.Mesh(g,new T.ShaderMaterial({uniforms:uni(),transparent:true,depthWrite:false,vertexShader:'attribute float aE;varying float e;varying vec3 w;void main(){e=aE;w=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+  fragmentShader:gU+`varying float e;varying vec3 w;void main(){
+    float a=texture2D(uB,w.xz*.07+vec2(-uT*.022,uT*.004)).r,b=texture2D(uB,w.xz*.15+vec2(-uT*.035,-uT*.012)).g,c=texture2D(uB,w.xz*.33+vec2(uT*.03,uT*.02)).g;
+    vec3 N=normalize(vec3((a-.5)*.7+(c-.5)*.4,1.,(b-.5)*.7)),v=normalize(cameraPosition-w);
+    float f=pow(1.-max(dot(N,v),0.),3.);vec3 j=mix(vec3(1.),vec3(.16,.24,.4),uNuit);
+    vec3 col=mix(vec3(.03,.2,.23),vec3(.2,.55,.48),smoothstep(-3.6,.4,e+b*.6))*j;
+    col=mix(col,mix(uMil,uHor,.35),clamp(.12+f*.8,0.,.85));
+    float s=max(dot(reflect(-v,N),normalize(vec3(uSun.x,max(uSun.y,.25),uSun.z))),0.);col+=uCs*(pow(s,90.)*2.5+smoothstep(.62,.72,c*b*2.1)*.5*pow(s,6.));
+    float m=smoothstep(.35,.62,e*.7+a*.5+.08*sin(uT*1.6+e*7.));col=mix(col,vec3(1.)*mix(.95,.3,uNuit),m*.75);
+    gl_FragColor=vec4(brume(col,length(cameraPosition-w)),.9);}`})));
+  const F=[],UV=[],J=[],nv=26,nu=8;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const v=j/nv,u=i/nu,o=.2+3.2*pow(v,.55),l=(u-.5)*(3.7+v*2.2);F.push(43.1+.99*o-.14*l,EAU-.02-25*pow(v,1.7),8.8+.14*o+.99*l);UV.push(u,v)}
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i;J.push(a,a+1,a+nu+1,a+1,a+nu+2,a+nu+1)}
+  const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(F,3));h.setAttribute('uv',new T.Float32BufferAttribute(UV,2));h.setIndex(J);
+  scene.add(new T.Mesh(h,new T.ShaderMaterial({uniforms:uni(),transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:gU+'varying vec2 u;void main(){float n=texture2D(uB,vec2(u.x*.9,pow(u.y,.7)*.8-uT*.32)).g*.6+texture2D(uB,vec2(u.x*2.3,u.y*.5-uT*.5)).r*.4;vec3 c=mix(vec3(.3,.62,.62),vec3(1.),smoothstep(.4,.62,n))*mix(.95,.3,uNuit);float a=smoothstep(0.,.16,u.x)*smoothstep(1.,.84,u.x)*smoothstep(1.,.35,u.y)*(.45+.55*smoothstep(.35,.6,n));gl_FragColor=vec4(c,a*.92);}'})));
+}
+const ciel=new T.Mesh(new T.SphereGeometry(900,40,24),new T.ShaderMaterial({uniforms:uni(),side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:gU+`varying vec3 p;void main(){vec3 d=normalize(p);float h=d.y;
+  vec3 c=mix(uHor,uMil,smoothstep(-.02,.24,h));c=mix(c,uHaut,smoothstep(.12,.75,h));
+  float n=texture2D(uB,vec2(atan(d.x,d.z)*.32,h*1.6)+uT*.0006).r;c=mix(c,uNl,smoothstep(.5,.78,n)*smoothstep(.02,.2,h)*smoothstep(.7,.25,h)*.35);
+  float s=max(dot(d,uSun),0.);c+=uCs*(smoothstep(.9991,.9995,s)*5.+pow(s,48.)*.4+pow(s,7.)*.16)*(1.-uNuit);
+  vec3 q=d*150.,g=floor(q);float r=fract(sin(dot(g,vec3(12.98,78.23,37.72)))*43758.54);c+=step(.9945,r)*smoothstep(.42,.05,length(fract(q)-.5))*uNuit*(1.1+.7*sin(uT*2.+r*900.))*smoothstep(-.02,.2,h);
+  float l=dot(d,normalize(vec3(-.55,.42,-.72)));c+=vec3(1.,.93,.78)*(smoothstep(.9985,.9989,l)*(1.6-.7*texture2D(uB,d.xy*3.).g)+pow(max(l,0.),160.)*.22)*uNuit;
+  gl_FragColor=vec4(c,1.);}`}));
+ciel.frustumCulled=false;ciel.renderOrder=-10;scene.add(ciel);
+{
+  const g=new T.CircleGeometry(780,64);g.rotateX(-PI/2);
+  const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:uni(),transparent:true,depthWrite:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:gU+'varying vec3 w;void main(){vec2 q=w.xz*.0035;float t=uT*.0025;float n=texture2D(uB,q+t).r*.6+texture2D(uB,q*2.7-t*1.4).r*.28+texture2D(uB,q*7.+t).r*.12;float n2=texture2D(uB,q+t+uSun.xz*.012).r;float d=length(w-cameraPosition);vec3 c=mix(uNo,uNl,clamp(.55+(n-n2)*2.4+(n-.5)*1.5,0.,1.));c=mix(c,uHor,smoothstep(120.,640.,d));gl_FragColor=vec4(c,smoothstep(.3,.56,n+smoothstep(60.,300.,d)*.3)*.96);}'}));
+  m.position.y=-20;m.renderOrder=-5;scene.add(m);
+  const n=bas?90:150,p=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:uni(),transparent:true,depthWrite:false,vertexShader:`uniform float uT;varying vec2 u;varying float d;varying float k;void main(){u=uv-.5;vec3 c=instanceMatrix[3].xyz;float s=length(instanceMatrix[0].xyz),a=uT*.0035;c.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*c.xz;k=c.x*.13+c.z*.07;vec4 m=viewMatrix*vec4(c,1.);m.xy+=position.xy*vec2(s*1.5,s);d=-m.z;gl_Position=projectionMatrix*m;}`,
+  fragmentShader:gU+'varying vec2 u;varying float d;varying float k;void main(){float n=texture2D(uB,u*.42+k).r,n2=texture2D(uB,u*1.1+k+uT*.002).g;float a=smoothstep(.5,.12,length(u)+(.5-n)*.42+(.5-n2)*.14);vec3 c=mix(uNo,uNl,smoothstep(-.34,.26,u.y+(n-.5)*.5));c=mix(c,uHor,smoothstep(80.,420.,d)*.7);gl_FragColor=vec4(c,a*.82*smoothstep(5.,30.,d));}'}),n);
+  for(let i=0;i<n;i++){const t=rnd()*TAU,l=i<n*.55,r=l?rr(56,96):rr(120,330);_o.rotation.set(0,0,0);_o.position.set(cos(t)*r,l?rr(-19,-9):rr(-14,46),sin(t)*r);_o.scale.setScalar(l?rr(16,34):rr(34,90));if(i>n-9)_o.position.set(-66+i%9*5,54-i%9*5,142-i%9*7),_o.scale.setScalar(26);_o.updateMatrix();p.setMatrixAt(i,_o.matrix)}
+  p.frustumCulled=false;p.renderOrder=2;scene.add(p);
+}
+
+/* particules */
+const uPx=V(600);
+{
+  const n=bas?170:340,p=new Float32Array(n*3),a=new Float32Array(n);for(let i=0;i<n;i++){const x=rr(-40,40),z=rr(-40,46);p.set([x,(recul(x,z)>0?sol(x,z):1)+rr(.4,5),z],i*3);a[i]=rnd()*90}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('a',new T.BufferAttribute(a,1));
+  const m=new T.Points(g,new T.ShaderMaterial({uniforms:uni({uPx}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'attribute float a;uniform float uT;uniform float uPx;uniform float uNuit;varying float v;void main(){vec3 p=position+vec3(sin(uT*.3+a)*1.6,sin(uT*.42+a*2.)*.7,cos(uT*.26+a*1.3)*1.6);vec4 m=viewMatrix*vec4(p,1.);v=.45+.55*sin(uT*(1.+fract(a)*1.6)+a*5.);gl_PointSize=mix(.05,.13,uNuit)*uPx/-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'uniform float uNuit;varying float v;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(1.,.93,.75)*.5,vec3(1.,.82,.3)*2.4,uNuit)*v*smoothstep(.5,.0,d),1.);}'}));m.frustumCulled=false;scene.add(m);
+}
+const NF=1800,fP=new Float32Array(NF*3),fV=new Float32Array(NF*3),fC=new Float32Array(NF*3),fT=new Float32Array(NF*4).fill(-99);let iF=0;
+const gF=new T.BufferGeometry();[['position',fP,3],['v',fV,3],['c',fC,3],['t',fT,4]].forEach(a=>gF.setAttribute(a[0],new T.BufferAttribute(a[1],a[2])));
+{const m=new T.Points(gF,new T.ShaderMaterial({uniforms:{uT:U.t,uPx},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'attribute vec3 v;attribute vec3 c;attribute vec4 t;uniform float uT;uniform float uPx;varying vec3 k;void main(){float a=uT-t.x,l=a/t.y;vec3 p=position+v*(1.-exp(-a*1.7))/1.7;p.y-=t.z*a*a;vec4 m=viewMatrix*vec4(p,1.);k=c*(1.-l)*(1.-l)*2.6;gl_PointSize=(a<0.||l>1.)?0.:t.w*uPx/-m.z;gl_Position=(a<0.||l>1.)?vec4(2.,2.,2.,1.):projectionMatrix*m;}',fragmentShader:'varying vec3 k;void main(){gl_FragColor=vec4(k*smoothstep(.5,.05,length(gl_PointCoord-.5)),1.);}'}));m.frustumCulled=false;scene.add(m)}
+function eclat(x,y,z,n,vit,cols,o={}){for(let i=0;i<n;i++){const j=iF++%NF;_v.set(rr(-1,1),rr(-1,1),rr(-1,1)).normalize().multiplyScalar(vit*rr(.55,1));if(o.haut)_v.y=abs(_v.y)*o.haut;fP.set([x,y,z],j*3);fV.set([_v.x,_v.y,_v.z],j*3);_cc.set(choix(cols));fC.set([_cc.r,_cc.g,_cc.b],j*3);fT.set([U.t.value+(o.dl||0),rr(.7,1.1)*(o.d||1.4),o.g??1.2,o.s||.16],j*4)}for(const k in gF.attributes)gF.attributes[k].needsUpdate=true}
+const FETE=['#FFB92E','#E8482C','#8FF0DC','#F6EAD2','#F2A68C'];
+
+/* ---------- pièces mobiles ---------- */
+await avance(.76,'Réveil des robots');
+const piece=(fn,m=mToy)=>{const o=new T.Mesh(essence(fn),m);o.castShadow=o.receiveShadow=true;return o};
+const poser=(o,L,x,y,z,ry=0)=>{const w=mondial(L,x,z);o.position.set(w[0],L.h+y,w[1]);o.rotation.y=L.ry+ry;scene.add(o);return o};
+const dome=poser(piece(k=>{k.f(PAL.petrole,'email',(u,v)=>{const a=.2+u*(TAU-.4),e=v*PI/2*.985;return[sin(a)*cos(e)*3.05,sin(e)*3,cos(a)*cos(e)*3.05]},44,12,.09);for(let i=1;i<9;i++){const a=.2+i/9*(TAU-.4);k.t(PAL.laiton,'metal',[0,.4,.8,1.2,1.5].map(e=>[sin(a)*cos(e)*3.07,sin(e)*3.02,cos(a)*cos(e)*3.07]),.035,12,5)}
+  k.c(PAL.creme,'email',.42,.5,3.4,0,.7,.4,.85,0,0,20);k.c(PAL.laiton,'metal',.5,.5,.3,0,2.8,2.75,.85,0,0,20);k.c('#8FF0DC','oeil',.38,.38,.05,0,3,3,.85,0,0,20)}),OB,0,2.98,0);
+const grue=poser(piece(k=>{k.b(PAL.ardoise,'metal',.6,.5,.6,0,0,0);k.b(PAL.safran,'email',4.6,.2,.24,-1.6,.42,0);k.b(PAL.safran,'email',4.2,.09,.1,-1.6,.9,0,0,0,.02);for(let i=0;i<9;i++)k.b(PAL.safran,'email',.06,.55,.06,-3.7+i*.5,.45,0,0,0,i%2?.6:-.6);k.b(PAL.ardoise,'metal',.8,.6,.55,1.05,.1,0);k.t(PAL.encre,'metal',[[-3.5,.45,0],[-3.5,-.3,0],[-3.5,-1,0]],.02,4);k.o(PAL.vermillon,'email',.15,.05,-3.5,-1.15,0,0,0,0,TAU*.75)}),AT,4,5.1,.3);
+const coeur=poser(piece(k=>{k.l('#8FF0DC','lum',[[0,-.62],[.4,0],[0,.62]],0,0,0,6);k.o(PAL.laiton,'metal',.72,.035,0,0,0,1.2);k.o(PAL.laiton,'metal',.86,.03,0,0,0,1.9,.6)}),FO,0,2.3,1.3);
+const faisceau=(()=>{const g=new T.CylinderGeometry(.5,4.6,44,24,1,true);g.translate(0,-22,0);g.rotateX(-PI/2);const c=[];for(let i=0;i<g.attributes.position.count;i++){const z=abs(g.attributes.position.getZ(i))/44;c.push(1-z,(1-z)*.8,(1-z)*.45)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));m.position.set(PH.x,PH.h+9.1,PH.z);m.rotation.order='YXZ';m.rotation.x=.07;scene.add(m);return m})();
+const ballon=piece(k=>{k.l((x,y)=>new C(floor((atan2(x,.001)+PI)*0+abs(y)*2.2)%2?PAL.creme:PAL.vermillon),'tissu',[[.35,0],[.9,.7],[1.75,1.9],[2,2.9],[1.7,4],[.9,4.75],[0,5]],0,1.5,0,26);k.b(PAL.boisC,'bois',.8,.6,.8,0,0,0);k.o(PAL.boisF,'bois',.45,.06,0,.62,0,PI/2);for(let i=0;i<4;i++)k.t(PAL.boisF,'bois',[[cos(i*PI/2+.78)*.5,.6,sin(i*PI/2+.78)*.5],[cos(i*PI/2+.78)*.45,1.1,sin(i*PI/2+.78)*.45],[cos(i*PI/2+.78)*.4,1.6,sin(i*PI/2+.78)*.4]],.02,4,4);k.s(PAL.lampe,'lum',.2,0,1.25,0)});scene.add(ballon);
+const gEng=essence(k=>{k.c('#fff','teinte',.36,.36,.14,0,0,-.07,PI/2,0,0,24);for(let i=0;i<10;i++){const a=i/10*TAU;k.b('#fff','teinte',.14,.17,.13,cos(a)*.42,sin(a)*.42-.085,0,0,0,a,.03)}k.c(PAL.encre,'metal',.11,.11,.18,0,0,-.09,PI/2,0,0,14);for(let i=0;i<5;i++)k.c(PAL.encre,'mat',.05,.05,.16,cos(i*1.257)*.22,sin(i*1.257)*.22,-.08,PI/2,0,0,8)});
+const ENG=[[SD,3.08,1.9,-1.4,1],[SD,3.2,1.05,-1.36,.75],[AT,-1.2,2.55,-6.45,1.3],[AT,.05,2.7,-6.45,.9]];
+const mEng=new T.InstancedMesh(gEng,mRobot,9);teinter(mEng,[PAL.laiton,PAL.vermillon,PAL.laiton,PAL.menthe,...Array(5).fill('#FFC53D')]);mEng.frustumCulled=false;mEng.castShadow=true;scene.add(mEng);
+const anneau=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.055,8,48),new T.MeshBasicMaterial({color:new C(c).multiplyScalar(1.7),transparent:true,depthWrite:false,fog:false}));m.rotation.x=PI/2;m.visible=false;scene.add(m);return m};
+const halo=anneau(1.5,'#FFB92E'),cible=anneau(.42,'#FFF1D2'),scan=anneau(1.7,'#8FF0DC');
+const BAL=[[4.6,27.5],[-7,24.5],[7.6,12],[-8.6,8],[13,-6.2],[-15,-6]].map(p=>({x:p[0],z:p[1],y:sol(...p)+.42,vx:0,vz:0,vy:0,q:new T.Quaternion()}));
+const mBal=new T.InstancedMesh(essence(k=>{k.add(new T.SphereGeometry(.42,22,16),(x,y,z)=>new C(abs(y)<.09?PAL.encre:floor((atan2(z,x)+PI)/TAU*6)%2?PAL.creme:PAL.vermillon),'email')}),mToy,BAL.length);mBal.castShadow=mBal.receiveShadow=true;mBal.frustumCulled=false;scene.add(mBal);
+
+/* écran du studio */
+const ap=$('#apercu'),px=ap.getContext('2d'),texE=new T.CanvasTexture(ap);texE.colorSpace=T.SRGBColorSpace;
+poser(new T.Mesh(new T.PlaneGeometry(4.95,3.1),new T.MeshBasicMaterial({map:texE,color:'#d8d8d8'})),SD,0,3,-1.235);
+const THEMES=[[/boulang|pain|p[aâ]tiss|four/i,'Le pain sort à 7 h','Levain naturel et cuisson au bois','#FFF0D6','#4A2413','#E0752D','pain'],[/v[eé]lo|cycl|rouler/i,'Dimanche, on roule','Départ à 8 h 30, trois allures','#E2F0E6','#123C38','#F04E2B','velo'],[/photo|portrait/i,'Des visages, sans pose','Portraits en lumière naturelle','#22201F','#F6E9DA','#E9A46A','photo'],[/v[eé]t[eé]r|animal|chien|chat|clinique/i,'Soigner près de chez vous','Consultations à la ferme et au cabinet','#E3EFF7','#173A5E','#2FA37C','patte'],[/resto|restaurant|caf[eé]|cuisine|pizz/i,'La table est mise','Une carte courte, selon le marché','#FBE9E1','#5A1420','#D4392F','pain']];
+let site={p:1,ph:'Une boulangerie au feu de bois à Bordeaux'};
+function motif(c,m,x,y,w,h,a,b){c.save();c.beginPath();c.roundRect?c.roundRect(x,y,w,h,18):c.rect(x,y,w,h);c.clip();const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(x,y,w,h);c.translate(x+w/2,y+h/2);const s=h/200;c.scale(s,s);c.lineCap='round';
+  if(m==='pain'){c.rotate(-.35);c.fillStyle='#F2B864';c.beginPath();c.ellipse(0,0,92,46,0,0,TAU);c.fill();c.strokeStyle='#FFF0D6';c.lineWidth=9;for(let i=-2;i<3;i++){c.beginPath();c.moveTo(i*30-10,-24);c.lineTo(i*30+12,22);c.stroke()}}
+  else if(m==='velo'){c.strokeStyle='#FFF7E8';c.lineWidth=8;for(const q of[-58,58]){c.beginPath();c.arc(q,30,42,0,TAU);c.stroke()}c.beginPath();c.moveTo(-58,30);c.lineTo(-22,-34);c.lineTo(38,-34);c.lineTo(0,30);c.lineTo(-58,30);c.moveTo(0,30);c.lineTo(-26,-46);c.moveTo(58,30);c.lineTo(34,-56);c.lineTo(52,-60);c.moveTo(-40,-48);c.lineTo(-12,-48);c.stroke()}
+  else if(m==='photo'){c.fillStyle='#F3C9A2';c.beginPath();c.ellipse(0,-22,38,48,0,0,TAU);c.fill();c.fillStyle='#3A2620';c.beginPath();c.ellipse(0,-50,46,34,0,PI,TAU);c.fill();c.fillStyle='#F6E9DA';c.beginPath();c.ellipse(0,92,86,62,0,0,TAU);c.fill()}
+  else if(m==='patte'){c.fillStyle='#FFF7E8';c.beginPath();c.ellipse(0,26,44,36,0,0,TAU);c.fill();for(const q of[[-50,-12],[-20,-46],[20,-46],[50,-12]]){c.beginPath();c.ellipse(q[0],q[1],17,24,q[0]*.008,0,TAU);c.fill()}}
+  else{c.fillStyle='#FFE9BE';c.beginPath();c.arc(44,-34,26,0,TAU);c.fill();c.fillStyle='#ffffff66';c.beginPath();c.moveTo(-190,100);c.lineTo(-60,-44);c.lineTo(20,50);c.lineTo(76,-8);c.lineTo(190,100);c.fill()}
+  c.restore()}
+function dessineSite(){
+  const c=px,p=site.p,th=THEMES.find(t=>t[0].test(site.ph))||[0,site.ph.length>30?site.ph.slice(0,28)+'…':site.ph,'Bienvenue','#EDE7F6','#2B1F4B','#E8482C','x'],[,ti,so,bg,fg,ac,mo]=th,k=(a,b)=>ss(a,b,p);
+  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#0E2B30';c.fillRect(0,0,640,400);
+  c.fillStyle='#FFCF70';c.font='600 25px "Atkinson Hyperlegible Next",sans-serif';const s=site.ph.slice(0,Math.ceil(site.ph.length*k(0,.24)));c.fillText(s+(p<.26&&floor(p*90)%2?'|':''),34,206,570);
+  if(p>.27){const v=k(.27,.4);c.fillStyle='#fff';c.fillRect(0,400-400*v,640,400);c.save();c.beginPath();c.rect(0,400-400*v,640,400);c.clip();c.fillStyle=bg;c.fillRect(0,28,640,372);['#E8482C','#FFB92E','#7FA37A'].forEach((q,i)=>{c.fillStyle=q;c.beginPath();c.arc(18+i*17,14,5,0,TAU);c.fill()});c.fillStyle='#E7EEEA';c.fillRect(84,6,420,17);c.restore();
+    c.globalAlpha=k(.4,.48);c.fillStyle=fg;c.fillRect(30,50,74,10);for(let i=0;i<3;i++)c.fillRect(420+i*66,52,46,6);
+    c.globalAlpha=1;const im=k(.44,.62);c.save();c.translate((1-im)*330,0);if(im>0)motif(c,mo,336,82,276,196,ac,fg);c.restore();
+    const W=ti.split(' ');let fs=48;const lignes=()=>{c.font=`850 ${fs}px Anybody,sans-serif`;const L=[''];for(const w of W){const t=(L[L.length-1]+' '+w).trim();if(c.measureText(t).width>296&&L[L.length-1])L.push(w);else L[L.length-1]=t}return L};let L=lignes();while((L.length>3||L.some(l=>c.measureText(l).width>300))&&fs>20){fs-=2;L=lignes()}
+    L.forEach((l,i)=>{const a=k(.54+i*.05,.66+i*.05);c.globalAlpha=a;c.fillStyle=fg;c.fillText(l,30,128+i*fs*.98+(1-a)*20)});
+    const y=128+L.length*fs*.98;c.globalAlpha=k(.7,.78);c.font='500 15px "Atkinson Hyperlegible Next",sans-serif';c.fillText(so,30,y-8,290);
+    c.globalAlpha=k(.76,.84);c.fillStyle=ac;c.beginPath();c.roundRect?c.roundRect(30,y+8,128,34,17):c.rect(30,y+8,128,34);c.fill();c.fillStyle='#fff';c.fillRect(56,y+22,76,6);
+    for(let i=0;i<3;i++){const a=k(.8+i*.05,.9+i*.05);c.globalAlpha=a;const X=30+i*196,Y=300+(1-a)*40;c.fillStyle=i===1?ac:fg;c.beginPath();c.roundRect?c.roundRect(X,Y,186,82,14):c.rect(X,Y,186,82);c.fill();c.fillStyle=i===1?'#fff':bg;c.fillRect(X+16,Y+20,90,9);c.globalAlpha=a*.6;c.fillRect(X+16,Y+42,140,5);c.fillRect(X+16,Y+54,112,5)}
+  }c.globalAlpha=1;texE.needsUpdate=true}
+dessineSite();
+
+/* constellations */
+const[cc2,cx]=toile(1024,640),texC=new T.CanvasTexture(cc2);texC.colorSpace=T.SRGBColorSpace;
+const mCons=new T.MeshBasicMaterial({map:texC,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide});
+const cons=poser(new T.Mesh(new T.PlaneGeometry(10.4,6.5),mCons),OB,0,9.6,-.5);
+function constellation(d){
+  const N=[...$$('#dom-textes ul')[d].children].map(l=>l.firstChild.textContent.trim()),n=N.length,P=N.map((s,i)=>[n<2?512:135+754*i/(n-1),110+[1,3,0,2][i%4]*135+18*sin(i*3+d)]);
+  cx.clearRect(0,0,1024,640);cx.fillStyle='#000';cx.fillRect(0,0,1024,640);cx.strokeStyle='#8FF0DC';cx.lineWidth=2.5;cx.globalAlpha=.75;cx.beginPath();P.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));if(n>4)for(let i=0;i+3<n;i+=3){cx.moveTo(...P[i]);cx.lineTo(...P[i+3])}cx.stroke();cx.globalAlpha=1;
+  cx.font=`600 ${n>8?20:27}px "Atkinson Hyperlegible Next",sans-serif`;cx.textAlign='center';P.forEach((p,i)=>{const g=cx.createRadialGradient(...p,0,...p,30);g.addColorStop(0,'#fff');g.addColorStop(.2,'#FFD98A');g.addColorStop(1,'rgba(255,185,46,0)');cx.fillStyle=g;cx.fillRect(p[0]-30,p[1]-30,60,60);cx.fillStyle='#F1F7F3';cx.fillText(N[i],clamp(p[0],125,899),p[1]+44,250)});texC.needsUpdate=true}
+constellation(0);
+
+/* ---------- robots ---------- */
+const TEI=[PAL.vermillon,PAL.safran,PAL.petrole,PAL.menthe,PAL.ciel,PAL.rose],ROB=[];
+const robot=o=>{o=Object.assign({x:0,z:0,ry:0,s:rr(.88,1.05),ph:rnd()*9,sal:0,hy:0,col:TEI[ROB.length%6],pas:0,att:0,yy:null},o);ROB.push(o);return o};
+const surL=(L,x,z,face)=>{const w=mondial(L,x,z);return{x:w[0],z:w[1],ry:L.ry+face}};
+const chef=robot({...surL(AT,-3.1,3.4,.5),s:1.4,col:PAL.safran,chef:1});
+const OUV=[[-3.2,.4],[3,3.6],[-1.6,4.9],[1.7,-.9]].map((p,i)=>robot({...surL(AT,...p,atan2(-p[0],1.9-p[1])),ouv:i,col:TEI[i===1?0:i+2]}));
+robot({...surL(AM,.5,.3,PI),col:PAL.safran,s:1.2,prof:1});
+[[0,-2.1],[0,-1.15],[0,-.75],[1,-2.4],[1,-1.95],[1,-1],[2,-2.2],[2,-1.25],[2,-.7],[3,-1.85],[3,-1.1]].forEach(([t,a])=>{const r=3.9+t*1.15;robot({...surL(AM,r*cos(a),r*sin(a),atan2(-cos(a),-sin(a))),assis:1,yy:AM.h+.47+t*.45})});
+[['fond',.2],['sentier',.1],['sentier',.6],['pont',.3],['nord',.5],['amphi',.4],['atelier',.5],['crete',.3],['quai',.6]].forEach(([k,f],i)=>{const P=RT[k];robot({route:P,i:floor(P.length*f),sens:i%2?1:-1,v:rr(1,1.5),colis:i%3!==2,x:P[floor(P.length*f)][0]+.5,z:P[floor(P.length*f)][1]})});
+robot(surL(SD,-2.4,2.2,PI));robot(surL(FO,3,4,PI+.6));robot({x:-28.6,z:9.4,ry:-1.6});robot(surL(PH,1.9,3.6,.2));robot({x:-2.6,z:36.4,ry:.6,col:PAL.vermillon});robot(surL(OB,2.6,4.6,PI));
+const NRb=ROB.length;
+const inst=(g,n,cols)=>{const m=new T.InstancedMesh(g,mRobot,n);teinter(m,cols);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m};
+const mCorps=inst(essence(k=>{k.b('#fff','teinte',.52,.46,.42,0,.3,0,0,0,0,.13);k.b(PAL.creme,'email',.32,.2,.08,0,.42,.19,0,0,0,.03);k.s('#8FF0DC','oeil',.035,-.08,.52,.235);k.s(PAL.vermillon,'email',.03,.03,.52,.235);k.c(PAL.encre,'metal',.09,.12,.1,0,.74,0);k.b(PAL.encre,'metal',.36,.1,.3,0,.24,0);k.b(PAL.laiton,'metal',.3,.28,.12,0,.38,-.24);for(const s of[-1,1])k.s(PAL.encre,'metal',.09,s*.28,.64,0)}),NRb,ROB.map(r=>r.col));
+const mTete=inst(essence(k=>{k.b(PAL.creme,'email',.6,.44,.48,0,0,0,0,0,0,.15);k.b(PAL.encre,'email',.48,.28,.1,0,.08,.21,0,0,0,.09);for(const s of[-1,1]){k.s('#8FF0DC','oeil',.05,s*.12,.23,.26,1,1.3,.5);k.c('#fff','teinte',.1,.1,.08,s*.3-(s<0?.05:-.0),.22,0,0,0,-PI/2,14)}k.o('#8FF0DC','oeil',.045,.012,0,.16,.262,0,0,PI,PI,10);k.c(PAL.laiton,'metal',.016,.02,.2,0,.42,0,0,0,0,6);k.s('#fff','teinte',.06,0,.66,0)}),NRb,ROB.map(r=>r.col));
+const mMem=inst(essence(k=>{k.c(PAL.ardoise,'metal',.05,.045,.26,0,-.26,0,0,0,0,9);k.s(PAL.creme,'email',.08,0,-.29,.02,1,.8,1.3,9);k.s(PAL.ardoise,'metal',.065,0,0,0,1,1,1,8)}),NRb*4,ROB.flatMap(r=>[r.col,r.col,r.col,r.col]));
+const mCol=inst(essence(k=>{k.b('#fff','teinte',.4,.32,.34,0,0,0,0,0,0,.04);k.b(PAL.creme,'tissu',.08,.33,.35,0,0,0,0,0,0,.02)}),NRb,ROB.map((r,i)=>TEI[(i+3)%6]));
+chef.casque=1;
+const B=new T.Matrix4(),D=new T.Matrix4(),NUL=new T.Matrix4().makeScale(0,0,0);
+const pos=(m,i,x,y,z,rx=0,ry=0,rz=0,s=1)=>{_o.position.set(x,y,z);_o.rotation.set(rx,ry,rz);_o.scale.setScalar(s);_o.updateMatrix();m.setMatrixAt(i,D.multiplyMatrices(B,_o.matrix))};
+let danse=0;
+const hauteur=(x,z)=>{let h=marche(x,z);const q=local(AT,x,z);if(abs(q[0])<5.1&&q[1]<-2&&q[1]>-6.8)h=max(h,AT.h+.13);return dEau(x,z)<0?max(h,EAU-.4):h};
+function robots(dt,t){
+  let pr=null,pd=3.4;
+  ROB.forEach((r,i)=>{
+    let vit=0;const dj=hypot(P.x-r.x,P.z-r.z);
+    let but=null;if(r.route){if(r.att>0)r.att-=dt;else if(dj>1.5||!jouable())but=[r.route[r.i][0]+.45,r.route[r.i][1]+.3]}else if(r.but)but=r.but;
+    if(but){const dx=but[0]-r.x,dz=but[1]-r.z,d=hypot(dx,dz);if(d<.25){if(r.route){r.i+=r.sens;if(r.i<0||r.i>=r.route.length){r.sens*=-1;r.i+=r.sens*2;r.att=rr(1.5,4);if(r.colis!==undefined)r.colis=!r.colis}}else{r.but=null;if(r.fini)r.fini(r)}}else{vit=r.v||2.6;const m=min(d,vit*dt);r.x+=dx/d*m;r.z+=dz/d*m;r.ry=versA(r.ry,atan2(dx,dz),1-exp(-7*dt))}}
+    else if(r.cap!==undefined)r.ry=versA(r.ry,r.cap,1-exp(-6*dt));
+    const h=r.yy??hauteur(r.x,r.z);r.y=r.y===undefined?h:damp(r.y,h,14,dt);r.pas+=vit*dt*5.4;
+    const pres=dj<3.4&&jouable()&&!r.but;r.sal=damp(r.sal,pres||r.salut?1:0,6,dt);if(pres&&dj<pd){pd=dj;pr=r}
+    let hy=pres?atan2(P.x-r.x,P.z-r.z)-r.ry:sin(t*.5+r.ph)*.45;hy=((hy+PI*3)%TAU)-PI;if(r.chef&&phase===0)hy=0;r.hy=damp(r.hy,clamp(hy,-1.3,1.3),6,dt);
+    const sw=vit?sin(r.pas):0,bo=(vit?abs(cos(r.pas))*.05:sin(t*2+r.ph)*.012)+danse*abs(sin(t*6+r.ph))*.3;
+    B.compose(_p.set(r.x,r.y+bo*r.s,r.z),_q.setFromEuler(_e.set(0,r.ry+danse*sin(t*3+r.ph)*.6,0)),_s.setScalar(r.s));
+    const as=r.assis?-.14:0;pos(mCorps,i,0,as,0,vit?.08:0);pos(mTete,i,0,.82+as,0,vit?.05:sin(t*1.3+r.ph)*.04,r.hy,sin(t*.7+r.ph)*.05);
+    const porte=r.colis,pt=porte?-1.35:0,mo=r.prof?-.9-.5*sin(t*2.2):r.travail?-1.2+.55*sin(t*13+r.ph):0,sa=r.sal,wv=-2.7+.0*t,ro=sin(t*9)*.45;
+    pos(mMem,i*4,-.33,.64+as,0,porte?pt:(mo||-sw*.7)+(danse?-2.6*danse:0),0,-.18);pos(mMem,i*4+1,.33,.64+as,0,porte?pt:lerp((mo?mo*.5:sw*.7),wv,max(sa,danse)),0,.18+(porte?0:sa*ro));
+    pos(mMem,i*4+2,-.13,.3+as,r.assis?.1:0,r.assis?-1.45:sw*.75);pos(mMem,i*4+3,.13,.3+as,r.assis?.1:0,r.assis?-1.45:-sw*.75);
+    if(porte)pos(mCol,i,0,.46,.46);else mCol.setMatrixAt(i,NUL);
+  });
+  for(const m of[mCorps,mTete,mMem,mCol])m.instanceMatrix.needsUpdate=true;
+  return pr;
+}
+
+/* ---------- personnage ---------- */
+const P={x:0,z:45,y:1.78,vy:0,ry:PI,v:0,pas:0,sol:true,saute:0};
+const perso=new T.Group();scene.add(perso);
+const PEAU='#F0BE98',CHEV='#5A3826';
+const corps=piece(k=>{k.l(PAL.vermillon,'tissu',[[0,0],[.23,0],[.27,.06],[.26,.3],[.2,.5],[.11,.56],[0,.56]],0,.48,0,20);k.b(PAL.petrole,'tissu',.4,.16,.3,0,.42,0,0,0,0,.07);k.o(PAL.safran,'tissu',.15,.065,0,1.03,0,PI/2);k.b(PAL.safran,'tissu',.36,.44,.2,0,.55,-.28,0,0,0,.08);k.b(PAL.petrole,'tissu',.28,.16,.1,0,.58,-.4,0,0,0,.04);k.c(PAL.menthe,'tissu',.08,.08,.44,-.22,1.05,-.28,0,0,-PI/2,12);for(const s of[-1,1])k.t(PAL.petrole,'tissu',[[s*.13,.98,-.18],[s*.16,1,.06],[s*.17,.8,.23],[s*.18,.6,.1]],.028,10,5);k.s(PAL.laiton,'metal',.025,0,.76,.27);k.s(PAL.laiton,'metal',.025,0,.64,.28)});
+const tete=piece(k=>{k.s(PEAU,'mat',.3,0,.26,0,1,1.02,.95,22);for(const s of[-1,1]){k.s(PAL.encre,'email',.037,s*.105,.27,.276,1,1.35,.6);k.s('#fff','oeil',.011,s*.105+.012,.29,.3);k.s('#EE9C84','mat',.05,s*.17,.18,.235,1,.6,.4);k.b(CHEV,'mat',.09,.022,.02,s*.105,.35,.277,0,0,s*-.1,.008);k.c(PAL.encre,'email',.11,.11,.09,s*.29-(s<0?.0:.0),.25,0,0,0,-PI/2*s,16)}k.s(PEAU,'mat',.036,0,.21,.292);k.o('#A3523F','mat',.055,.011,0,.165,.272,0,0,PI,PI,10);k.o(PAL.safran,'email',.335,.032,0,.27,0,0,0,0,PI,22);
+  k.add(new T.SphereGeometry(.32,20,10,0,TAU,0,PI*.46),CHEV,'tissu',0,.3,-.03,-.22);[[-.16,.5,.17,.13],[0,.54,.19,.15],[.15,.51,.16,.13],[-.24,.4,.05,.12],[.25,.4,.03,.12],[0,.58,.02,.17],[0,.38,-.24,.15]].forEach(a=>k.s(CHEV,'tissu',a[3],a[0],a[1],a[2],1,.72,1,10))});tete.position.y=1.03;
+const gBras=essence(k=>{k.t(PAL.vermillon,'tissu',[[0,0,0],[0,-.17,.01],[0,-.33,.03]],.075,8,9);k.s(PAL.vermillon,'tissu',.085,0,0,0);k.o(PAL.safran,'tissu',.07,.02,0,-.33,.03,PI/2);k.s(PEAU,'mat',.075,0,-.4,.04)}),gJam=essence(k=>{k.t(PAL.petrole,'tissu',[[0,.02,0],[0,-.18,.01],[0,-.36,0]],.09,8,9);k.b(PAL.blanc,'email',.17,.12,.28,0,-.47,.05,0,0,0,.055);k.b(PAL.vermillon,'mat',.175,.04,.29,0,-.48,.05,0,0,0,.015)});
+const mk=(g,x,y)=>{const m=new T.Mesh(g,mToy);m.castShadow=m.receiveShadow=true;m.position.set(x,y,0);perso.add(m);return m};
+perso.add(corps,tete);const bG=mk(gBras,-.28,.95),bD=mk(gBras,.28,.95),jG=mk(gJam,-.12,.48),jD=mk(gJam,.12,.48);
+const echarpe=piece(k=>k.f(PAL.safran,'tissu',(u,v)=>[(u-.5)*.16,0,-v*.62],3,8,.02));echarpe.position.set(.07,1.02,-.16);perso.add(echarpe);perso.scale.setScalar(1.06);
+
+/* ---------- lumière du jour ---------- */
+const soleil=new T.DirectionalLight('#fff',3),hemi=new T.HemisphereLight('#fff','#b99b6a',1);
+Object.assign(soleil.shadow.camera,{left:-50,right:50,top:42,bottom:-42,near:10,far:190});soleil.shadow.mapSize.set(Q.ombre,Q.ombre);soleil.shadow.bias=-.0005;soleil.shadow.normalBias=.06;soleil.shadow.radius=2.5;soleil.castShadow=true;scene.add(soleil,soleil.target,hemi);
+const cle=(haut,mil,hor,cs,li,nl,no,br,hs,hi,nuit,el)=>({c:[haut,mil,hor,cs,nl,no,br,hs].map(x=>new C(x)),n:[li,hi,nuit,el]});
+const J=cle('#3F93AE','#9CD0CE','#FFE0B0','#FFD49A',3.5,'#FFF7E8','#CDB9B4','#F2DDB6','#CBE6EA',1.05,0,.4),CR=cle('#35568A','#D58690','#FFAC6C','#FF9355',2.5,'#FFCBA2','#8A6C92','#E3A68A','#B9A6CC',.95,.5,.09),NU=cle('#081630','#193A5E','#356680','#8FB0FF',.85,'#6A8DB8','#20375A','#27475F','#5F86C4',.62,1,-.25),AU=cle('#5583B8','#EFB4AE','#FFD6A6','#FFC08E',2.6,'#FFE5D2','#A78EA8','#EFC5AA','#CDB9D4',.95,.3,.12);
+const CYC=[[0,J],[.36,J],[.47,CR],[.57,NU],[.83,NU],[.92,AU],[1,J]],VC=J.c.map(()=>new C());let cy=.1,force=0;
+function jour(){
+  let i=0;while(i<CYC.length-2&&cy>CYC[i+1][0])i++;const a=CYC[i],b=CYC[i+1],k=ss(a[0],b[0],cy);
+  VC.forEach((c,j)=>c.copy(a[1].c[j]).lerp(b[1].c[j],k).lerp(NU.c[j],force));const n=a[1].n.map((v,j)=>lerp(lerp(v,b[1].n[j],k),NU.n[j],force));
+  U.haut.value.copy(VC[0]);U.milieu.value.copy(VC[1]);U.hor.value.copy(VC[2]);U.cs.value.copy(VC[3]);U.nl.value.copy(VC[4]);U.no.value.copy(VC[5]);scene.fog.color.copy(VC[6]);
+  const az=-1.35+cy*.7;U.sun.value.set(sin(az)*cos(n[3]),sin(n[3]),cos(az)*cos(n[3]));const e=max(n[3],.3);soleil.position.set(sin(az)*cos(e),sin(e),cos(az)*cos(e)).multiplyScalar(95);
+  soleil.color.copy(VC[3]);soleil.intensity=n[0];hemi.color.copy(VC[7]);hemi.groundColor.set('#B08F62').multiplyScalar(1-.75*n[2]);hemi.intensity=n[1];
+  U.nuit.value=n[2];U.lueur.value=.12+.88*ss(.1,.75,n[2]);U.rim.value.copy(VC[3]).multiplyScalar(.2);scene.environmentIntensity=.42*(1-.7*n[2]);faisceau.material.opacity=.32*ss(.3,1,n[2]);
+}
+jour();
+{const s=new T.Scene(),c=new T.Mesh(ciel.geometry,ciel.material);s.add(c);const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(s,.03,1,2000).texture;g.dispose()}
+
+/* ---------- rendu final ---------- */
+const rt=(s=0,d=false)=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:s,depthBuffer:d});
+const r0=rt(Q.ech,true),r1=rt(),r2=rt(),r3=rt(),r4=rt();
+const tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+const pq=new T.Mesh(tri);pq.frustumCulled=false;const ps=new T.Scene();ps.add(pq);const pc=new T.Camera();
+const passe=(u,f)=>new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;'+f});
+const uS=V(null),uD=V(new T.Vector2()),fiches={s:uS,d:uD};
+const pLum=passe(fiches,'uniform sampler2D s;uniform vec2 d;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec3 k=min(texture2D(s,u+d*vec2(i<2?-1.:1.,i%2==0?-1.:1.)).rgb,vec3(12.));c+=k*smoothstep(1.,2.1,max(k.r,max(k.g,k.b)));}gl_FragColor=vec4(c*.25,1.);}');
+const pFl=passe(fiches,'uniform sampler2D s;uniform vec2 d;void main(){vec3 c=texture2D(s,u).rgb*.227;c+=(texture2D(s,u+d*1.385).rgb+texture2D(s,u-d*1.385).rgb)*.316;c+=(texture2D(s,u+d*3.23).rgb+texture2D(s,u-d*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
+const pFin=passe({s:V(r0.texture),a:V(r1.texture),b:V(r3.texture),uT:U.t,uNuit:U.nuit},`uniform sampler2D s;uniform sampler2D a;uniform sampler2D b;uniform float uT;uniform float uNuit;
+void main(){vec3 c=texture2D(s,u).rgb+texture2D(a,u).rgb*.38+texture2D(b,u).rgb*.5;vec2 q=u-.5;c*=1.-dot(q,q)*.62;c*=mix(.74,1.05,uNuit);
+c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.06);
+c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(.41666))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}`);
+const jet=(m,cib)=>{pq.material=m;R.setRenderTarget(cib);R.render(ps,pc)};
+let LW=1,LH=1,ratio=Q.pr;
+function taille(){LW=innerWidth;LH=innerHeight;R.setPixelRatio(ratio);R.setSize(LW,LH,false);const w=max(4,floor(LW*ratio)),h=max(4,floor(LH*ratio));r0.setSize(w,h);r1.setSize(w>>2,h>>2);r2.setSize(w>>2,h>>2);r3.setSize(max(2,w>>4),max(2,h>>4));r4.setSize(max(2,w>>4),max(2,h>>4));cam.aspect=LW/LH;cam.fov=cam.aspect<.8?50:cam.aspect<1.2?44:36;uPx.value=h/(2*Math.tan(cam.fov*PI/360))}
+addEventListener('resize',taille);taille();
+function rendre(){
+  R.setRenderTarget(r0);R.render(scene,cam);const f=(s,c,x,y)=>{uS.value=s.texture;uD.value.set(x/s.width,y/s.height);jet(pFl,c)};
+  uS.value=r0.texture;uD.value.set(1/r0.width,1/r0.height);jet(pLum,r1);f(r1,r2,1,0);f(r2,r1,0,1);f(r1,r3,2,2);f(r3,r4,1.4,0);f(r4,r3,0,1.4);jet(pFin,null);
+}
+
+/* ---------- son ---------- */
+let AC=null,maitre,vent,grill,son=false,prochain=0,accord=0,oiseau=3;
+function sonner(){
+  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();maitre=AC.createGain();maitre.gain.value=0;const cp=AC.createDynamicsCompressor();maitre.connect(cp);cp.connect(AC.destination);
+    const n=AC.sampleRate*4,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=.985*l+.015*(Math.random()*2-1);d[i]=l*7*min(1,i/9000,(n-i)/9000)}
+    const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=620;vent=AC.createGain();vent.gain.value=.1;s.connect(f);f.connect(vent);vent.connect(maitre);s.start();
+    const o=AC.createOscillator(),m=AC.createOscillator(),mg=AC.createGain();grill=AC.createGain();grill.gain.value=0;const tr=AC.createGain();tr.gain.value=.5;o.frequency.value=4300;m.type='square';m.frequency.value=17;mg.gain.value=.5;m.connect(mg);mg.connect(tr.gain);o.connect(tr);tr.connect(grill);grill.connect(maitre);o.start();m.start()}
+  AC.resume();son=!son;maitre.gain.setTargetAtTime(son?.75:0,AC.currentTime,.4);const b=$('#btn-son');b.setAttribute('aria-pressed',son);b.setAttribute('aria-label',son?'Couper le son':'Activer le son');$('i',b).className='fa-solid '+(son?'fa-volume-high':'fa-volume-xmark');
+}
+function note(f,d=.6,v=.12,ty='sine',dl=0,f2){if(!AC||!son)return;const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+min(.03,d*.3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(maitre);o.start(t);o.stop(t+d+.05)}
+const GAM=[261.6,293.7,329.6,392,440,523.3,587.3,659.3],carillon=()=>[0,2,4,7].forEach((n,i)=>note(GAM[n]*2,1.1,.09,'triangle',i*.09));
+function ambiance(dt){if(!son)return;const t=AC.currentTime;if(t>prochain){prochain=t+7;const A=[[130.8,196,329.6],[110,164.8,261.6],[87.3,174.6,261.6],[98,196,293.7]][accord++%4];A.forEach((f,i)=>{for(const q of[1,1.004]){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f*q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+2.8);g.gain.linearRampToValueAtTime(0,t+8.5);o.connect(g);g.connect(maitre);o.start(t);o.stop(t+8.6)}});for(let i=0;i<3;i++)if(Math.random()<.75)note(choix(GAM)*2,2.4,.03,'sine',rr(.3,6))}
+  oiseau-=dt;if(oiseau<0){oiseau=rr(2.5,7);if(U.nuit.value<.4)for(let i=0,f=rr(2100,3200);i<floor(rr(2,5));i++)note(f*rr(.95,1.1),.09,.022,'sine',i*.13,f*1.3)}
+  grill.gain.value=.008*U.nuit.value;vent.gain.value=.085+.05*sin(t*.23)}
+
+/* ---------- commandes ---------- */
+let mode='intro',lieu=null,az=0,el=.36,dist=10.5,distV=10.5,tm=0,dest=null,bloque=0,proche=null,phase=-1,mis=null,finVue=false,tFin=0;
+const vus=new Set(),jouable=()=>mode==='jeu';
+const touches={};const joy={x:0,y:0};
+const montre=(s,o)=>{$(s).hidden=!o};
+let tToast;const toast=m=>{const t=$('#toast');t.hidden=true;t.textContent=m;void t.offsetWidth;t.hidden=false;clearTimeout(tToast);tToast=setTimeout(()=>t.hidden=true,3400)};
+const sauter=()=>{if(jouable()&&P.sol){P.vy=6.4;P.sol=false;note(300,.22,.07,'sine',0,620)}};
+const champ=e=>/INPUT|TEXTAREA/.test(e.target.tagName);
+addEventListener('keydown',e=>{
+  if(HT.dataset.mode==='classique'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Escape'){if($('#carte').classList.contains('ouvert'))$('#carte').classList.remove('ouvert');else if(mode==='lieu')fermer();else if(mode==='intro')finIntro();return}
+  if(champ(e))return;const bt=/BUTTON|^A$/.test(e.target.tagName);
+  if(/^Arrow/.test(e.code)&&jouable())e.preventDefault();
+  if(e.code==='Space'&&jouable()&&!bt){e.preventDefault();sauter()}
+  if((e.code==='KeyE'||e.code==='Enter'&&!bt)&&jouable()&&proche&&!e.repeat){e.preventDefault();ouvrir(proche)}
+  touches[e.code]=1});
+addEventListener('keyup',e=>{touches[e.code]=0});addEventListener('blur',()=>{for(const k in touches)touches[k]=0});
+const pts=new Map();let gl=0,pince=0,tD=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);gl=0;tD=performance.now();$('#carte').classList.remove('ouvert')});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;gl+=abs(dx)+abs(dy);if(pts.size>1){const[a,b]=[...pts.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pince)dist=clamp(dist*pince/d,5.5,17);pince=d;gl=99;return}if(gl>8&&jouable()){az-=dx*.0062;el=clamp(el+dy*.0045,.1,1.15);tm=2.5}});
+const leve=e=>{if(!pts.delete(e.pointerId))return;pince=0;if(e.type==='pointerup'&&gl<9&&performance.now()-tD<450&&jouable()&&!pts.size)viser(e.clientX,e.clientY)};
+cv.addEventListener('pointerup',leve);cv.addEventListener('pointercancel',leve);cv.addEventListener('wheel',e=>{e.preventDefault();if(jouable())dist=clamp(dist*(1+clamp(e.deltaY,-80,80)*.0012),5.5,17)},{passive:false});
+function viser(X,Y){_v.set(X/LW*2-1,1-Y/LH*2,.5).unproject(cam);const o=cam.position,d=_v.sub(o).normalize();for(let s=1;s<95;s+=.2){const x=o.x+d.x*s,y=o.y+d.y*s,z=o.z+d.z*s;if(!(recul(x,z)>-1||abs(x)<2.2&&z>36&&z<51.5))continue;if(y<hauteur(x,z)+.05){if(!permis(x,z))return;dest=[x,z];bloque=0;cible.position.set(x,hauteur(x,z)+.12,z);cible.userData.t=0;cible.visible=true;note(660,.12,.03);return}}}
+{const j=$('#joy'),b=$('i',j);let id=null;const mv=e=>{const r=j.getBoundingClientRect(),m=r.width*.36;let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=hypot(x,y);if(l>m){x*=m/l;y*=m/l}joy.x=x/m;joy.y=y/m;b.style.transform=`translate(${x}px,${y}px)`};
+j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const f=e=>{if(e.pointerId!==id)return;id=null;joy.x=joy.y=0;b.style.transform=''};j.addEventListener('pointerup',f);j.addEventListener('pointercancel',f)}
+$('#saut').addEventListener('pointerdown',e=>{e.preventDefault();sauter()});$('#btn-son').addEventListener('click',sonner);$('#invite').addEventListener('click',()=>proche&&ouvrir(proche));$('#passer').addEventListener('click',()=>finIntro());
+$('#btn-carte').addEventListener('click',()=>{if(mode==='lieu')fermer();if(jouable())$('#carte').classList.toggle('ouvert')});$('#carte .fc').addEventListener('click',()=>$('#carte').classList.remove('ouvert'));
+
+/* ---------- lieux et panneaux ---------- */
+let trans=0;const articles=Object.fromEntries($$('#panneau article').map(a=>[a.dataset.lieu,a]));
+function marquerHalo(p,r){if(!p){halo.visible=false;return}halo.position.set(p[0],hauteur(p[0],p[1])+.1,p[1]);halo.scale.setScalar(r);halo.visible=true}
+function ouvrir(L){
+  mode='lieu';lieu=L;trans=0;dest=null;cible.visible=false;proche=null;montre('#invite',0);racine.classList.add('lieu-ouvert');for(const k in articles)articles[k].hidden=k!==L.id;const p=$('#panneau');p.hidden=false;articles[L.id].scrollTop=0;$('.x',p).focus({preventScroll:true});carillon();
+  if(L.id==='fondations')marquerHalo(APP[+$('#applis [aria-pressed=true]').dataset.app],1.15);if(L.id==='parcours')marquerHalo(ST[+$('#annees [aria-pressed=true]').dataset.an],.95);if(L.id==='studio'&&!vus.has('studio'))construireSite();
+  if(!vus.has(L.id)){vus.add(L.id);$('#nb').textContent=vus.size;$$(`[data-va=${L.id}]`).forEach(b=>b.classList.add('vu'));eclat(P.x,P.y+1.4,P.z,46,3.4,FETE,{haut:1.3,g:1.6,s:.2})}
+}
+function fermer(suite){
+  if(mode!=='lieu')return;$('#panneau').hidden=true;racine.classList.remove('lieu-ouvert');halo.visible=false;mode='jeu';trans=0;lieu=null;cv.focus({preventScroll:true});
+  if(suite!==true&&vus.size===8&&!finVue)setTimeout(()=>jouable()&&finale(),700);
+}
+$('#panneau .x').addEventListener('click',fermer);$$('[data-ferme]').forEach(b=>b.addEventListener('click',fermer));
+function voile(fn){const v=$('#voile');v.hidden=false;const a=v.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'});setTimeout(()=>{fn();a.cancel();v.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>v.hidden=true},280)}
+function aller(id,entrer){const L=LX[id];$('#carte').classList.remove('ouvert');if(mode==='lieu')fermer(true);if(mode==='fin')quitterFin();if(!jouable())return;voile(()=>{P.x=L.arr[0];P.z=L.arr[1];P.y=hauteur(P.x,P.z);P.ry=L.face;P.v=0;az=L.face+PI;dest=null;cible.visible=false;trans=9;saut=true;if(entrer)ouvrir(L)});note(520,.4,.05,'sine',0,1040)}
+let saut=false;
+$$('#jeu [data-va]').forEach(b=>b.addEventListener('click',()=>aller(b.dataset.va,!!b.closest('#panneau'))));
+const onglets=(z,t,fn)=>{const B=$$(z+' button'),E=[...$(t).children];B.forEach((b,i)=>b.addEventListener('click',()=>{B.forEach((q,j)=>q.setAttribute('aria-pressed',i===j));E.forEach((q,j)=>q.hidden=i!==j);note(GAM[i],.35,.06,'triangle');fn(i)}))};
+onglets('#applis','#app-textes',i=>marquerHalo(APP[i],1.15));onglets('#domaines','#dom-textes',constellation);onglets('#annees','#an-textes',i=>marquerHalo(ST[i],.95));
+function construireSite(){site={p:reduit?1:0,ph:$('#phrase').value.trim()||'Mon premier site'};dessineSite()}
+$('#machine').addEventListener('submit',e=>{e.preventDefault();$('#phrase').blur();construireSite();note(392,.3,.07,'triangle')});$$('[data-phrase]').forEach(b=>b.addEventListener('click',()=>{$('#phrase').value=b.dataset.phrase;construireSite()}));
+$('#copie').addEventListener('click',async()=>{const s=$('#copie span');try{await navigator.clipboard.writeText('Louis.scarfonepro@gmail.com');s.textContent='Adresse copiée'}catch(e){s.textContent='Copie impossible, utilisez le lien ci-dessus'}setTimeout(()=>s.textContent="Copier l'adresse",2200)});
+
+/* ---------- missions ---------- */
+const OBJ={
+voilier:[k=>k.add(new T.LatheGeometry([[0,0],[.5,.05],[.86,.3],[.98,.62],[.9,.62],[0,.5]].map(p=>new T.Vector2(max(p[0],.0001),p[1])),28),PAL.vermillon,'email',0,0,0,0,0,0,.62,1,1.45),k=>{k.o(PAL.creme,'bois',.94,.06,0,.63,0,PI/2);k.X.identity();k.b(PAL.boisC,'bois',.7,.3,.6,0,.55,-.55)},k=>k.c(PAL.boisF,'bois',.045,.07,2.7,0,.5,.15),k=>k.f(PAL.creme,'tissu',(u,v)=>[sin(u*PI)*.22*(1-v),.95+v*2,.08-u*1.25*(1-v)],10,10),k=>k.f(PAL.safran,'tissu',(u,v)=>[sin(u*PI)*.16*(1-v),.95+v*1.7,.24+u*.95*(1-v)],10,10),k=>k.f(PAL.vermillon,'tissu',(u,v)=>[sin(u*5)*.04,3+v*.24,.12-u*.45],8,2)],
+fusee:[k=>{for(let i=0;i<3;i++){const a=i*TAU/3;k.b(PAL.vermillon,'email',.1,.95,.62,sin(a)*.62,.05,cos(a)*.62,a,.18,0,.05)}},k=>k.l(PAL.ardoise,'metal',[[.2,0],[.42,.02],[.3,.3],[0,.3]],0,.12,0,20),k=>k.l(PAL.creme,'email',[[0,0],[.42,0],[.6,.5],[.62,1],[.5,1.7],[0,1.7]],0,.4,0,28),k=>{k.o(PAL.laiton,'metal',.2,.05,0,1.45,.58);k.c('#8FF0DC','oeil',.18,.18,.06,0,1.45,.54,PI/2,0,0,18)},k=>k.l(PAL.vermillon,'email',[[0,0],[.51,0],[.4,.4],[.16,.82],[0,.95]],0,2.1,0,28),k=>{k.c(PAL.laiton,'metal',.02,.03,.35,0,3,0);k.s(PAL.safran,'email',.07,0,3.38,0)}],
+moulin:[k=>k.c(PAL.pierre,'pierre',.95,1.05,.35,0,0,0,0,0,0,24),k=>k.c(PAL.creme,'pierre',.56,.82,1.9,0,.32,0,0,0,0,22),k=>{k.b(PAL.petrole,'bois',.42,.8,.12,0,.35,.76,0,-.13);fenetre(k,0,1.45,.62,0,.26,.3)},k=>k.l(PAL.vermillon,'email',[[0,0],[.7,0],[.68,.08],[.3,.6],[0,.8]],0,2.2,0,22),k=>k.c(PAL.boisF,'bois',.07,.07,.5,0,2.3,.45,PI/2),k=>{k.s(PAL.laiton,'metal',.13);for(let i=0;i<4;i++)k.dans(0,0,0,0,1,k=>{k.b(PAL.boisF,'bois',.07,1.4,.05,0,0,0);k.b(PAL.creme,'tissu',.34,1.05,.03,.2,.3,0);for(let j=0;j<4;j++)k.b(PAL.boisF,'bois',.38,.03,.05,.18,.38+j*.28,0)},0,i*PI/2)}]};
+const MSG=['Le superviseur lit la spécification.','Six étapes, quatre agents. Chacun reçoit sa tâche.','Les agents assemblent les pièces.','Un agent indépendant relit et teste le résultat.'],LIV={voilier:'Mis à l\'eau. Il navigue sur le lac.',fusee:'Décollage validé.',moulin:'Installé sur l\'île. Il tourne avec le vent.'},gardes={};
+const wAT=mondial(AT,0,1.9);
+function lancer(nom){
+  fermer(true);mode='mission';lieu=AT;trans=0;phase=-1;racine.classList.add('lieu-ouvert');montre('#mission',1);montre('#mis-act',0);
+  if(gardes[nom]){scene.remove(gardes[nom].g);delete gardes[nom]}
+  const g=new T.Group();g.position.set(wAT[0],AT.h+.24,wAT[1]);g.rotation.y=AT.ry+.35;const parts=OBJ[nom].map((f,i)=>{const m=piece(f);if(nom==='moulin'&&i===5)m.position.set(0,2.36,.98);m.scale.setScalar(.0001);m.visible=false;g.add(m);return m});g.scale.setScalar(1.15);scene.add(g);mis={nom,g,parts,t:0,n:0};
+}
+const DUR=[2.8,3.2,9,3.6,4.2],DEB=[0,2.8,6,15,18.6,22.8];
+const rentrer=()=>[chef,...OUV].forEach(r=>{r.colis=false;r.travail=false;r.salut=false;r.fini=null;r.but=r.base.slice();r.cap=r.capB});
+[chef,...OUV].forEach(r=>{r.base=[r.x,r.z];r.capB=r.ry});
+const versC=r=>atan2(wAT[0]-r.x,wAT[1]-r.z);
+function mission(dt,t){
+  if(!mis)return;const m=mis;m.t+=dt;let f=0;while(f<4&&m.t>DEB[f+1])f++;
+  if(f!==phase){phase=f;$$('#mission li').forEach((l,i)=>l.classList.toggle('ok',i<=f));$('#mis-txt').textContent=f<4?MSG[f]:LIV[m.nom];note(GAM[f+1],.6,.09,'triangle');note(GAM[f+3],.8,.06,'triangle',.12);
+    if(f===1)OUV.forEach((r,i)=>{r.but=mondial(AT,-3.6+i*.85-(i>1?.2:0),4.9+(i%2)*.7);r.fini=q=>q.cap=atan2(chef.x-q.x,chef.z-q.z)});
+    if(f===2)OUV.forEach((r,i)=>{const a=[-2.6,.5,2.3,3.9][i],bord_=mondial(AT,sin(a)*3,1.9+cos(a)*3),st=mondial(AT,-3+i*2,-3.1);let plein=false;const tour=()=>{if(phase!==2){r.fini=null;r.travail=false;return}plein=!plein;if(plein){r.colis=true;r.travail=false;r.but=bord_.slice()}else{r.colis=false;r.travail=true;r.cap=versC(r);r.but=null;setTimeout(()=>{r.travail=false;if(phase===2)r.but=st.slice()},1100)}};r.fini=tour;r.but=st.slice()});
+    if(f===3){OUV.forEach((r,i)=>{r.colis=false;r.travail=false;r.fini=q=>q.cap=versC(q);const a=[-2.2,-1.1,1.2,2.3][i];r.but=mondial(AT,sin(a)*3.3,1.9+cos(a)*3.3)});scan.visible=true}
+    if(f===4){scan.visible=false;[chef,...OUV].forEach(r=>r.salut=true);eclat(wAT[0],AT.h+2,wAT[1],120,6,FETE,{haut:1.4,g:1.8,s:.22,d:2});carillon();m.x0=m.g.position.clone()}
+  }
+  if(f===2){const n=min(6,floor((m.t-7.2)/1.25)+1);while(m.n<n){const p=m.parts[m.n++];p.visible=true;p.userData.t=0;note(GAM[m.n],.25,.09,'square'===0?'sine':'triangle');eclat(wAT[0],AT.h+.6+m.n*.35,wAT[1],14,2.6,['#FFCF70','#FFB92E'],{d:.7,s:.12,g:2})}}
+  m.parts.forEach(p=>{if(p.visible&&p.userData.t<1){p.userData.t=min(1,p.userData.t+dt*1.7);const k=p.userData.t;p.scale.setScalar(max(.001,1+2.4*pow(k-1,3)+1.4*pow(k-1,2)))}});
+  if(f===3){const k=(m.t-DEB[3])/DUR[3];scan.position.set(wAT[0],AT.h+.3+(.5-.5*cos(k*PI*4))*3.4,wAT[1])}
+  if(f===4){const k=clamp((m.t-DEB[4]-.8)/3,0,1),e=k*k*(3-2*k),g=m.g;
+    if(m.nom==='fusee'){g.position.y=m.x0.y+pow(k,2.6)*70;if(k>0&&k<1&&rnd()<.8)eclat(g.position.x,g.position.y,g.position.z,5,1.6,['#FFB92E','#E8482C','#FFF1D2'],{d:.9,s:.3,g:1});if(k===1&&g.visible){g.visible=false;eclat(g.position.x,42,g.position.z,220,15,FETE,{d:2.6,s:.6})}}
+    else{const d=m.nom==='voilier'?[LAC.x-1,EAU-.18,LAC.z]:[MOULIN[0],sol(...MOULIN)-.05,MOULIN[1]];g.position.set(lerp(m.x0.x,d[0],e),lerp(m.x0.y,d[1],e)+sin(e*PI)*7,lerp(m.x0.z,d[2],e));g.rotation.y+=dt*(1-e)*2.4;g.scale.setScalar(lerp(1.15,m.nom==='voilier'?.85:1.25,e))}
+    if(m.t>DEB[5]&&!m.fait){m.fait=true;if(m.nom!=='fusee'){gardes[m.nom]={g,parts:m.parts};if(m.nom==='moulin'&&!COL.some(c=>c.moulin))COL.push({x:MOULIN[0],z:MOULIN[1],r:1.25,h:0,moulin:1})}else scene.remove(g);montre('#mis-act',1)}
+  }
+}
+const finMission=()=>{montre('#mission',0);racine.classList.remove('lieu-ouvert');mis=null;phase=-1;rentrer();mode='jeu';trans=0};
+$$('[data-mission]').forEach(b=>b.addEventListener('click',()=>lancer(b.dataset.mission)));$('#mis-fin').addEventListener('click',()=>{finMission();if(vus.size===8&&!finVue)setTimeout(()=>jouable()&&finale(),700)});$('#mis-autre').addEventListener('click',()=>{finMission();ouvrir(AT)});
+
+/* ---------- final ---------- */
+function finale(){finVue=true;mode='fin';trans=0;tFin=0;dest=null;montre('#fin',1);montre('#invite',0);racine.classList.add('lieu-ouvert');$('#fin-suite').focus({preventScroll:true});[0,2,4,5,7].forEach((n,i)=>note(GAM[n]*2,1.6,.09,'triangle',i*.16))}
+function quitterFin(){montre('#fin',0);racine.classList.remove('lieu-ouvert');mode='jeu';trans=0}
+$('#fin-suite').addEventListener('click',quitterFin);$('#fin-contact').addEventListener('click',()=>aller('phare',true));
+
+/* ---------- carte ---------- */
+const E=54,pc_=v=>50+v/E*50;
+{const c=$('#plan canvas'),g=c.getContext('2d'),X=v=>190+v/E*190;g.lineJoin=g.lineCap='round';const cote=(r)=>{g.beginPath();for(let i=0;i<=140;i++){const t=i/140*TAU,b=bord(t)*r;g.lineTo(X(cos(t)*b),X(sin(t)*b))}g.closePath()};g.strokeStyle='#8A5A34';g.lineWidth=15;g.beginPath();g.moveTo(X(0),X(38));g.lineTo(X(0),X(50));g.stroke();cote(1);g.fillStyle='#F1F7F3';g.fill();cote(.955);g.fillStyle='#8FAE57';g.fill();g.save();cote(.955);g.clip();
+g.fillStyle='#6F9650';PL.slice(0,3).flat().forEach(p=>{g.beginPath();g.arc(X(p[0]),X(p[1]),5*p[2],0,TAU);g.fill()});g.strokeStyle='#6FC0C4';g.lineWidth=12;g.beginPath();RU.forEach(p=>g.lineTo(X(p[0]),X(p[1])));g.stroke();g.fillStyle='#6FC0C4';g.beginPath();g.arc(X(LAC.x),X(LAC.z),18,0,TAU);g.fill();g.strokeStyle='#F0DDB0';g.lineWidth=7;for(const k in RT){g.beginPath();RT[k].forEach(p=>g.lineTo(X(p[0]),X(p[1])));g.stroke()}g.restore();
+$$('#plan [data-va]').forEach(b=>{const L=LX[b.dataset.va];b.style.left=pc_(b.dataset.va==='ponton'?0:L.x)+'%';b.style.top=pc_(b.dataset.va==='ponton'?42:L.z)+'%'})}
+const moi=$('#moi'),bulle=$('#bulle'),DITS=['Bonjour !','Tests au vert.','Spécification reçue.','Code relu.','Build terminé.','Colis en route.','Rien à signaler.'];let parle=null;
+
+/* ---------- déplacement ---------- */
+let nSec=0,dalle=-1,tPas=0;
+function joueur(dt,t){
+  let ix=(touches.KeyD||touches.ArrowRight?1:0)-(touches.KeyA||touches.ArrowLeft?1:0)+joy.x,iy=(touches.KeyS||touches.ArrowDown?1:0)-(touches.KeyW||touches.ArrowUp?1:0)+joy.y,l=hypot(ix,iy),dx=0,dz=0,f=0;
+  if(!jouable()||$('#carte').classList.contains('ouvert'))l=0;
+  if(l>.12){dest=null;cible.visible=false;f=min(1,l);ix/=l;iy/=l;dx=ix*cos(az)+iy*sin(az);dz=-ix*sin(az)+iy*cos(az)}
+  else if(dest&&jouable()){const a=dest[0]-P.x,b=dest[1]-P.z,d=hypot(a,b);if(d<.25){dest=null;cible.visible=false}else{f=min(1,d*.9+.25);dx=a/d;dz=b/d}}
+  P.v=damp(P.v,f*5.7,f?9:13,dt);if(f)P.ry=versA(P.ry,atan2(dx,dz),1-exp(-11*dt));
+  const ax0=P.x,az0=P.z;
+  if(P.v>.02){const sx=sin(P.ry)*P.v*dt,sz=cos(P.ry)*P.v*dt,ok=(x,z)=>permis(x,z)&&hauteur(x,z)-P.y<.72;if(ok(P.x+sx,P.z+sz)){P.x+=sx;P.z+=sz}else if(ok(P.x+sx,P.z))P.x+=sx;else if(ok(P.x,P.z+sz))P.z+=sz;
+    for(const c of COL){const a=P.x-c.x,b=P.z-c.z,r=c.r+.3,d=a*a+b*b;if(d<r*r&&d>1e-6){const q=sqrt(d),x=c.x+a/q*r,z=c.z+b/q*r;if(permis(x,z)){P.x=x;P.z=z}else{P.x=ax0;P.z=az0}}}
+    if(dest){if(hypot(P.x-ax0,P.z-az0)<P.v*dt*.35)bloque+=dt;else bloque=max(0,bloque-dt);if(bloque>.5){dest=null;cible.visible=false}}}
+  const h=hauteur(P.x,P.z);P.vy-=17*dt;P.y+=P.vy*dt;if(P.y<=h){if(!P.sol&&P.vy<-3){note(140,.12,.08);eclat(P.x,h+.1,P.z,8,1.4,['#D9C79A'],{d:.5,g:.5,s:.14,haut:.5})}P.vy=0;P.y=damp(P.y,h,20,dt);if(h-P.y>.6)P.y=h-.6;P.sol=true}else if(P.sol&&P.y-h<.55){P.y=damp(P.y,h,16,dt);P.vy=0}else P.sol=false;
+  P.pas+=P.v*dt*2.15;const m=min(1,P.v/5),s=sin(P.pas),air=P.sol?0:1;
+  perso.position.set(P.x,P.y+abs(cos(P.pas))*.075*m,P.z);perso.rotation.set(.11*m,P.ry,0,'YXZ');
+  jG.rotation.x=lerp(s*.95*m,-.7,air);jD.rotation.x=lerp(-s*.95*m,.45,air);bG.rotation.set(lerp(-s*.95*m,-.6,air),0,-.12-air*1.5);bD.rotation.set(lerp(s*.95*m,-.6,air),0,.12+air*1.5);corps.rotation.y=s*.1*m;corps.scale.y=1+sin(t*2.2)*.008;tete.rotation.set(-.06*m+sin(t*1.1)*.02,sin(t*.4)*.24*(1-m),s*.03*m);echarpe.rotation.set(-1.15+m*.95+sin(t*7)*.09,sin(t*4)*.18,0);
+  if(mode==='intro')bD.rotation.set(-2.7,0,.3+sin(t*8)*.35);
+  if(P.sol&&m>.3){const n=floor(P.pas/PI);if(n!==tPas){tPas=n;const eau=dEau(P.x,P.z)<.2&&h<1.2;note(eau?420:P.z>37?170:105+rnd()*30,.07,eau?.05:.045,'sine',0,eau?900:60);if(eau)eclat(P.x,EAU+.05,P.z,9,1.8,['#DFF5F0'],{d:.5,haut:1.5,g:2,s:.12})}}
+  U.pl.value.set(P.x,P.y,P.z);
+  for(const b of BAL){const a=b.x-P.x,c=b.z-P.z,d=hypot(a,c);if(d<.78&&abs(b.y-P.y-.42)<1.2&&d>.01){const v=max(P.v*1.35,1);b.vx=a/d*v;b.vz=c/d*v;b.vy=max(b.vy,P.v*.38);b.x=P.x+a/d*.79;b.z=P.z+c/d*.79;note(190,.1,.07,'sine',0,110)}
+    let nx=b.x+b.vx*dt,nz=b.z+b.vz*dt;if(recul(nx,nz)<1.7){const l=hypot(nx,nz);b.vx=-nx/l*2;b.vz=-nz/l*2;nx=b.x;nz=b.z}for(const c of COL){const a=nx-c.x,e=nz-c.z,r=c.r+.42,q=hypot(a,e);if(q<r&&q>.001){nx=c.x+a/q*r;nz=c.z+e/q*r;const p=(b.vx*a+b.vz*e)/q;if(p<0){b.vx-=1.6*p*a/q;b.vz-=1.6*p*e/q}}}
+    const mx_=nx-b.x,mz_=nz-b.z,l=hypot(mx_,mz_);b.x=nx;b.z=nz;if(l>1e-5)b.q.premultiply(_q.setFromAxisAngle(_v.set(mz_/l,0,-mx_/l),l/.42));const eau=dEau(b.x,b.z)<0,hb=eau?EAU+.2:marche(b.x,b.z)+.42;b.vy-=14*dt;b.y+=b.vy*dt;if(b.y<hb){b.y=hb;b.vy=b.vy<-1.2?-b.vy*.5:0}const fr=exp(-(eau?1.6:.95)*dt);b.vx*=fr;b.vz*=fr;if(!eau&&b.vy===0&&l>1e-4){b.vx-=(marche(b.x+.3,b.z)-marche(b.x-.3,b.z))*3*dt;b.vz-=(marche(b.x,b.z+.3)-marche(b.x,b.z-.3))*3*dt}}
+  if(jouable()){
+    const di=DAL.findIndex(d=>hypot(d[0]-P.x,d[1]-P.z)<.6);if(di>=0&&di!==dalle&&P.sol){note([392,440,523.3,587.3,659.3][di],1.3,.17,'triangle');eclat(DAL[di][0],DAL[di][2]+.2,DAL[di][1],16,2,[TEI[di]],{haut:2,d:.9,g:.8,s:.16})}dalle=di;
+    for(const s of SECRETS)if(!s.pris&&hypot(s.x-P.x,s.z-P.z)<1.1){s.pris=true;nSec++;carillon();eclat(s.x,P.y+1,s.z,60,4,['#FFC53D','#FFF1D2'],{g:1,s:.2,haut:1.3});toast(nSec<5?`Engrenage doré trouvé, ${nSec} sur 5`:'Les cinq engrenages sont réunis. Les robots dansent.');if(nSec===5)danseT=26}
+    let L=null,dm=1e9;for(const l of LIEUX)for(const z of l.zones){const d=hypot(P.x-z[0],P.z-z[1]);if(d<z[2]&&d/z[2]<dm){dm=d/z[2];L=l}}
+    if(L!==proche){proche=L;const b=$('#invite');b.hidden=!L;if(L){$('#inv-nom').textContent=L.nom;$('#inv-act').textContent=L.act;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');montre('#aide',0);note(587,.25,.04)}}
+  }
+}
+let danseT=0;
+
+/* ---------- caméra ---------- */
+const cP=new V3(-70,62,150),cL=new V3(0,8,0),tP=new V3(),tL=new V3();let ox=0,oy=0,tI=0,secousse=0;
+const chemI=new T.CatmullRomCurve3([new V3(-74,64,158),new V3(-52,40,122),new V3(-27,17,88),new V3(-7,8,66),new V3(0,6.2,56)]);
+function suivre(dt){
+  tL.set(P.x,P.y+1.35,P.z);
+  if(jouable()){tm-=dt;if(tm<0&&P.v>1.5&&!pts.size){const d=P.ry+PI;let e=(d-az)%TAU;if(e>PI)e-=TAU;if(e<-PI)e+=TAU;if(abs(e)<2.5)az+=e*(1-exp(-.75*dt))}}
+  const ce=cos(el),x=sin(az)*ce,y=sin(el),z=cos(az)*ce;let d=dist*(cam.aspect<.8?1.08:1);
+  for(let s=1.4;s<d;s+=.35){const X=tL.x+x*s,Y=tL.y+y*s,Z=tL.z+z*s;if(Y<sol(X,Z)+.45&&recul(X,Z)>0){d=max(2.2,s-.4);break}let c=false;for(const q of COL)if(!q.arbre&&Y<q.h&&hypot(X-q.x,Z-q.z)<q.r+.3){c=true;break}if(c){d=max(2.2,s-.45);break}}
+  distV=d<distV?damp(distV,d,16,dt):damp(distV,d,2.5,dt);tP.set(tL.x+x*distV,tL.y+y*distV,tL.z+z*distV);
+}
+function camera(dt,t){
+  trans+=dt;let k=8,vx=0,vy=0;
+  if(mode==='intro'){tI+=dt;const q=clamp(tI/8.5,0,1),e=q*q*(3-2*q);suivre(dt);chemI.getPoint(e,cP);cL.set(lerp(6,P.x,ss(.3,1,e)),lerp(6,P.y+1.35,ss(.3,1,e)),lerp(-6,P.z,ss(.45,1,e)));if(q>.72){const j=ss(.72,1,q);cP.lerp(tP,j)}
+    if(tI>1.6&&$('#titre').hidden&&tI<7)montre('#titre',1);if(tI>7.2)$('#titre').classList.add('sort');if(tI>8.6)finIntro()}
+  else{
+    if(mode==='lieu'||mode==='mission'){const C_=lieu.cam,s=cam.aspect<.8?(mode==='mission'?1.5:1.42):cam.aspect<1.2?1.25:1;tL.set(...C_[1]);tP.set(...C_[0]).sub(tL).multiplyScalar(s).add(tL);tP.x+=sin(t*.23)*.35;tP.y+=sin(t*.31)*.2;k=lerp(1.2,3,ss(0,1.5,trans));
+      if(mode==='lieu'){const r=$('#panneau').getBoundingClientRect();if(r.width<LW*.8)vx=(LW-r.left)/2;else vy=(LH-r.top)/2-20}
+      if(mode==='mission'&&mis&&phase===4){const g=mis.g.position;tL.lerp(_v.set(g.x,min(g.y+1,46),g.z),.75)}}
+    else if(mode==='fin'){tFin+=dt;const a=.6+tFin*.07,r=cam.aspect<.8?124:78;tP.set(sin(a)*r,34+6*sin(tFin*.2),cos(a)*r);tL.set(0,8,0);k=lerp(.8,2,ss(0,2,trans))}
+    else{suivre(dt);k=lerp(2.4,16,ss(0,1.4,trans))}
+    if(saut){cP.copy(tP);cL.copy(tL);distV=dist;saut=false}
+    cP.lerp(tP,1-exp(-k*dt));cL.lerp(tL,1-exp(-k*1.15*dt));
+    if(recul(cP.x,cP.z)>-1)cP.y=max(cP.y,sol(cP.x,cP.z)+.6);
+  }
+  ox=damp(ox,vx,4,dt);oy=damp(oy,vy,4,dt);cam.position.copy(cP);cam.lookAt(cL);if(ox>.5||oy>.5)cam.setViewOffset(LW,LH,ox,oy,LW,LH);else{if(cam.view)cam.clearViewOffset();cam.updateProjectionMatrix()}
+  cam.updateMatrixWorld();ciel.position.copy(cP);U.masque.value=damp(U.masque.value,mode==='jeu'?1:0,5,dt);U.pv.value.set(P.x,P.y+1,P.z).applyMatrix4(cam.matrixWorldInverse);
+}
+function finIntro(){
+  if(mode!=='intro')return;mode='jeu';trans=tI>8.5?9:0;if(tI<=8.5)saut=true;const ti=$('#titre');ti.classList.add('sort');setTimeout(()=>ti.hidden=true,800);montre('#passer',0);for(const s of['#etat','#btn-son','#btn-carte','#carte','#aide'])montre(s,1);proche=null;
+  setTimeout(()=>montre('#aide',0),9000);cv.focus({preventScroll:true});
+}
+
+/* ---------- boucle ---------- */
+let actif=true,avant=0,nIm=0,sT=0,sN=0,id=0;
+function decor(dt,t){
+  cy=(cy+dt/430)%1;force=damp(force,mode==='fin'||mode==='lieu'&&lieu.id==='observatoire'?1:0,1.6,dt);jour();
+  dome.rotation.y=OB.ry+sin(t*.12)*.8;grue.rotation.y=AT.ry-.35+sin(t*(phase===2?.9:.25))*.6;coeur.rotation.y+=dt*.8;coeur.position.y=FO.h+2.3+sin(t*1.3)*.1;faisceau.rotation.y=t*.38;ballon.position.set(cos(t*.021+2.2)*62,15+sin(t*.3)*1.4,sin(t*.021+2.2)*62);ballon.rotation.y=t*.05;
+  mCons.opacity=.95*ss(.55,1,U.nuit.value);
+  ENG.forEach((g,i)=>{const w=mondial(g[0],g[1],g[3]);_o.position.set(w[0],g[0].h+g[2],w[1]);_o.rotation.set(0,g[0].ry,(i%2?-1:1)*t*(site.p<1||phase===2?3.2:.6)/g[4],'YXZ');_o.scale.setScalar(g[4]);_o.updateMatrix();mEng.setMatrixAt(i,_o.matrix)});
+  SECRETS.forEach((s,i)=>{_o.position.set(s.x,sol(s.x,s.z)+1+sin(t*2+i)*.12,s.z);_o.rotation.set(0,t*1.4+i,0,'YXZ');_o.scale.setScalar(s.pris?.0001:.85);_o.updateMatrix();mEng.setMatrixAt(4+i,_o.matrix)});mEng.instanceMatrix.needsUpdate=true;_o.rotation.set(0,0,0,'XYZ');
+  BAL.forEach((b,i)=>{_o.position.set(b.x,b.y,b.z);_o.quaternion.copy(b.q);_o.scale.setScalar(1);_o.updateMatrix();mBal.setMatrixAt(i,_o.matrix)});mBal.instanceMatrix.needsUpdate=true;_o.rotation.set(0,0,0);
+  if(gardes.moulin)gardes.moulin.parts[5].rotation.z=t*1.1;if(gardes.voilier){const g=gardes.voilier.g,a=t*.16;const k=gardes.voilier.k=min(1,(gardes.voilier.k||0)+dt*.4);g.position.set(LAC.x+lerp(-1,cos(a)*2.5,k),EAU-.18+sin(t*1.6)*.05,LAC.z+lerp(0,sin(a)*2.3,k));g.rotation.set(0,versA(g.rotation.y,-a,dt*2),sin(t*1.3)*.06)}
+  if(mis&&mis.nom==='moulin'&&mis.n>5)mis.parts[5].rotation.z=t*2;
+  if(site.p<1){site.p=min(1,site.p+dt/4.6);dessineSite()}
+  if(cible.visible){cible.userData.t+=dt;cible.scale.setScalar(1+.16*sin(cible.userData.t*7));cible.material.opacity=.85}halo.material.opacity=.65+.3*sin(t*3);
+  if(danseT>0)danseT-=dt;danse=damp(danse,danseT>0||mode==='fin'?1:0,4,dt);
+  if(mode==='fin'&&rnd()<dt*2.6){const a=rnd()*TAU,r=rr(8,34);eclat(cos(a)*r,rr(22,38),sin(a)*r,bas?80:130,rr(9,15),[choix(FETE),choix(FETE),'#FFF1D2'],{d:2.4,g:1.1,s:.5});note(90,.5,.1,'sine',0,40)}
+}
+function boucle(n){
+  id=requestAnimationFrame(boucle);if(!avant)avant=n;const brut=(n-avant)/1000;avant=n;const dt=min(.05,brut);if(dt<=0)return;U.t.value+=dt;const t=U.t.value;
+  joueur(dt,t);mission(dt,t);decor(dt,t);const pr=robots(dt,t);camera(dt,t);ambiance(dt);
+  if(pr&&jouable()){if(parle!==pr){parle=pr;bulle.textContent=pr.prof?'Prenez place.':pr.chef?'Une mission ?':choix(DITS);bulle.hidden=false;note(880,.08,.03,'square');note(1100,.08,.025,'square',.09)}_v.set(pr.x,pr.y+1.65*pr.s,pr.z).project(cam);bulle.style.transform=`translate(${clamp((_v.x*.5+.5)*LW,8,LW-190)}px,${clamp((.5-_v.y*.5)*LH-34,70,LH-60)}px)`;if(_v.z>1)bulle.hidden=true}else if(parle){parle=null;bulle.hidden=true}
+  if(nIm%3===0){moi.style.left=pc_(P.x)+'%';moi.style.top=pc_(P.z)+'%';moi.style.transform=`rotate(${PI-P.ry}rad)`}
+  if(nIm%(bas?3:1)===0)R.shadowMap.needsUpdate=true;nIm++;rendre();
+  if(brut<.2){sT+=brut;sN++}if(sN===70){const f=sN/sT;if(f<44&&ratio>.85){ratio=max(.8,ratio*.85);taille()}sT=sN=0}
+}
+window.ile.pause=p=>{if(p===!actif)return;actif=!p;if(p){cancelAnimationFrame(id);if(AC)AC.suspend()}else{avant=0;taille();if(AC&&son)AC.resume();id=requestAnimationFrame(boucle)}};
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden||!actif?AC.suspend():son&&AC.resume();avant=0});
+
+await avance(.9,'Dernières vérifications');
+joueur(.016,0);decor(.016,0);robots(.016,0);camera(.016,0);R.shadowMap.needsUpdate=true;rendre();
+await avance(1,'Bienvenue');window.ile.vivante=true;await new Promise(r=>setTimeout(r,650));
+$('#charge').classList.add('fini');setTimeout(()=>$('#charge').hidden=true,1100);tI=0;
+if(reduit){tI=9;finIntro()}else montre('#passer',1);
+if(HT.dataset.mode==='classique'){actif=false}else id=requestAnimationFrame(boucle);
+}
+</script>
+</section>
+
+<main id="classique" class="bg-brume text-encre" style="overflow-x:clip">
+<style>@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .reveal { animation: reveal both cubic-bezier(0.16, 1, 0.3, 1); animation-timeline: view(); animation-range: entry 0% entry 90%; } } } @keyframes reveal { from { opacity: 0; transform: translateY(3rem) scale(0.98); } to { opacity: 1; transform: none; } }</style>
+<style>
+#classique{--e:cubic-bezier(.16,1,.3,1)}
+#classique h2,#classique h3,#classique .dis{font-family:'Anybody','Impact',sans-serif}
+#classique h2{font-weight:880;font-stretch:115%;letter-spacing:-.04em;line-height:.94;font-size:clamp(2.3rem,6.2vw,6rem);text-wrap:balance}
+#classique h3{font-weight:800;font-stretch:108%;letter-spacing:-.015em;line-height:1.1}
+#classique :focus-visible{outline:3px solid #E8482C;outline-offset:4px;border-radius:6px}
+#classique ::selection{background:#FFB92E;color:#0E2B30}
+.lien{background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat;transition:background-size .5s var(--e)}
+.lien:hover{background-size:0 2px;background-position:100% 100%}
+.cta{display:inline-flex;align-items:center;gap:.7rem;min-height:52px;padding:.7rem 1.5rem;border-radius:99px;font-weight:650;font-size:1.1rem;transition:transform .4s var(--e),background-color .25s}
+.cta:hover{transform:translateY(-4px)}.cta:active{transform:scale(.97)}
+</style>
+
+<header class="sticky top-0 z-40 bg-menthe/95">
+  <nav class="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3 md:px-10" aria-label="Navigation principale">
+    <a href="#c-haut" class="dis whitespace-nowrap text-lg font-extrabold">Louis Scarfone</a>
+    <div class="hidden items-center gap-7 font-semibold lg:flex">
+      <a class="lien" href="#c-methode">Méthode</a><a class="lien" href="#c-realisations">Réalisations</a><a class="lien" href="#c-competences">Compétences</a><a class="lien" href="#c-parcours">Parcours</a><a class="lien" href="#c-contact">Contact</a>
+    </div>
+    <button type="button" data-vers="jeu" class="cta !min-h-[44px] whitespace-nowrap bg-encre !px-5 !py-2 !text-base text-brume hover:bg-petrole"><i class="fa-solid fa-gamepad text-safran" aria-hidden="true"></i>Explorer l'île</button>
+  </nav>
+</header>
+
+<section id="c-haut" class="relative overflow-hidden bg-menthe">
+<style>
+#c-haut .nomc{font-weight:900;font-stretch:122%;letter-spacing:-.05em;line-height:.82;font-size:clamp(3.3rem,14.2vw,15rem)}
+@media (max-width:640px){#c-haut .nomc{font-stretch:86%;font-size:18.6vw}}
+#c-haut .portrait{border-radius:46% 54% 42% 58%/38% 40% 60% 62%}
+@media (prefers-reduced-motion:no-preference){
+#c-haut .nomc span{display:block;animation:c-monte 1.3s var(--e) both}#c-haut .nomc span+span{animation-delay:.12s}
+#c-haut .portrait{animation:c-photo 1.5s .15s var(--e) both}#c-haut .suite{animation:c-monte 1.2s .4s var(--e) both}}
+@keyframes c-monte{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes c-photo{from{opacity:0;clip-path:inset(100% 0 0 0);transform:scale(1.15)}to{opacity:1;clip-path:inset(0);transform:none}}
+</style>
+  <div class="mx-auto grid max-w-[1500px] gap-x-10 px-5 pb-12 pt-8 md:grid-cols-12 md:px-10 md:pb-16 md:pt-12">
+    <h1 class="nomc dis relative z-10 md:col-span-12"><span>Louis</span><span>Scarfone</span></h1>
+    <div class="relative z-0 mt-6 md:col-span-4 md:col-start-9 md:-mt-[13vw] lg:-mt-[15vw]"><img class="portrait mx-auto aspect-[4/5] w-3/4 object-cover md:w-full" style="object-position:50% 20%" src="https://d1olmvoet3matb.cloudfront.net/BFpf8KJm5T/images/71159df5e003cf24.jpeg" alt="Portrait de Louis Scarfone"></div>
+    <div class="suite mt-8 md:col-span-7 md:col-start-1 md:row-start-2 md:self-end">
+      <p class="max-w-[30ch] text-2xl font-semibold leading-snug md:text-3xl">Ingénieur full stack IA en région bordelaise, spécialisé en agentic engineering.</p>
+      <p class="mt-4 max-w-[58ch] text-lg leading-relaxed">Je conçois des applications complètes, de la première réunion avec les utilisateurs jusqu'à la mise en production, et je les développe avec des agents IA.</p>
+      <div class="mt-7 flex flex-wrap gap-3"><a href="mailto:Louis.scarfonepro@gmail.com" class="cta bg-vermillon text-encre hover:bg-safran">M'écrire</a><a href="#c-realisations" class="cta bg-encre text-brume hover:bg-petrole">Voir les réalisations</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto grid max-w-[1500px] gap-10 px-5 py-20 md:grid-cols-12 md:px-10 md:py-32">
+  <p class="reveal text-2xl leading-snug md:col-span-7 md:text-4xl md:leading-[1.25]">J'interviens sur toute la chaîne, de l'interface à l'API, de la base de données à l'infrastructure cloud, des tests au déploiement. Mes applications sont utilisées en entreprise et connectées à des systèmes existants.</p>
+  <ul class="reveal self-end text-lg md:col-span-4 md:col-start-9">
+    <li class="border-t-2 border-encre/15 py-4"><b>Ceva Santé Animale</b><br>Ingénieur full stack IA en alternance</li>
+    <li class="border-t-2 border-encre/15 py-4"><b>Codyz AI et Codyz Agency</b><br>Fondateur</li>
+    <li class="border-t-2 border-encre/15 py-4"><b>EFREI Bordeaux</b><br>Master 2 Dev Manager Full Stack</li>
+    <li class="border-y-2 border-encre/15 py-4"><b>Disponible pour</b><br>Un CDI, des missions freelance, des projets clients</li>
+  </ul>
+</section>
+
+<section id="c-agents" class="bg-encre text-brume">
+  <div class="mx-auto max-w-[1500px] px-5 py-20 md:px-10 md:py-32">
+    <h2 class="reveal max-w-[14ch] text-safran">Agentic engineering</h2>
+    <div class="mt-12 grid gap-10 text-lg leading-relaxed md:mt-20 md:grid-cols-3">
+      <p class="reveal text-2xl leading-snug md:col-span-2 md:pr-16 md:text-3xl">Je confie le développement à des agents IA dans un cadre d'ingénierie rigoureux. Je reste responsable de l'architecture, des choix techniques et de la qualité.</p>
+      <p class="reveal">Je pars d'une spécification complète. Un agent superviseur la découpe, confie chaque étape à des agents spécialisés, puis contrôle leur travail avant de poursuivre.</p>
+      <p class="reveal md:col-start-2">Des règles de code, des consignes de projet et des contrôles automatiques garantissent un résultat homogène, testé et documenté.</p>
+      <p class="reveal">Je livre ainsi en quelques semaines des applications d'entreprise que l'on peut maintenir et faire évoluer. La méthode est aujourd'hui au cœur des développements de l'équipe chez Ceva.</p>
+    </div>
+  </div>
+</section>
+
+<section id="c-methode" class="bg-safran">
+<style>
+#c-methode .piste{display:flex;gap:1.25rem;overflow-x:auto;padding:0 1.25rem 1.5rem;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#0E2B30 transparent}
+#c-methode .pas{flex:0 0 min(80vw,27rem);scroll-snap-align:center}
+@media (min-width:900px) and (min-height:600px) and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+#c-methode .haut{height:320vh;view-timeline-name:--pin}
+#c-methode .colle{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#c-methode .piste{overflow:visible;width:max-content;padding:0 2.5rem;animation:c-defile linear both;animation-timeline:--pin;animation-range:contain 0% contain 100%}}}
+@keyframes c-defile{from{transform:none}to{transform:translateX(calc(-100% + 100vw))}}
+</style>
+  <div class="haut"><div class="colle py-20 md:pb-10 md:pt-24">
+    <h2 class="px-5 md:px-10">Ma façon de travailler</h2>
+    <ol class="piste mt-10 md:mt-14">
+      <li class="pas flex min-h-[17rem] flex-col justify-between rounded-[1.75rem] bg-encre p-7 text-brume"><h3 class="text-3xl text-safran">1. Comprendre</h3><p class="text-xl leading-snug">J'échange avec les utilisateurs pour saisir leur quotidien, leurs contraintes et leurs attentes.</p></li>
+      <li class="pas flex min-h-[17rem] flex-col justify-between rounded-[1.75rem] bg-brume p-7"><h3 class="text-3xl">2. Cadrer</h3><p class="text-xl leading-snug">Je rédige une spécification claire, validée avec le métier.</p></li>
+      <li class="pas flex min-h-[17rem] flex-col justify-between rounded-[1.75rem] bg-menthe p-7"><h3 class="text-3xl">3. Concevoir</h3><p class="text-xl leading-snug">Je définis l'architecture et je découpe le travail en étapes.</p></li>
+      <li class="pas flex min-h-[17rem] flex-col justify-between rounded-[1.75rem] bg-encre p-7 text-brume"><h3 class="text-3xl text-safran">4. Développer</h3><p class="text-xl leading-snug">Un agent principal coordonne des agents spécialisés, dans le respect de nos règles de code.</p></li>
+      <li class="pas flex min-h-[17rem] flex-col justify-between rounded-[1.75rem] bg-brume p-7"><h3 class="text-3xl">5. Vérifier</h3><p class="text-xl leading-snug">Tests, relecture et essai en conditions réelles valident chaque étape.</p></li>
+      <li class="pas flex min-h-[17rem] flex-col justify-between rounded-[1.75rem] bg-menthe p-7"><h3 class="text-3xl">6. Livrer</h3><p class="text-xl leading-snug">Développement, validation, puis production.</p></li>
+      <li class="pas flex min-h-[17rem] flex-col justify-between rounded-[1.75rem] bg-encre p-7 text-brume"><h3 class="text-3xl text-safran">7. Faire évoluer</h3><p class="text-xl leading-snug">Les retours des utilisateurs guident les versions suivantes.</p></li>
+    </ol>
+  </div></div>
+</section>
+
+<section id="c-realisations" class="mx-auto max-w-[1500px] px-5 py-20 md:px-10 md:py-32">
+  <h2 class="reveal">Réalisations</h2>
+  <div class="mt-12 grid gap-5 md:mt-16 md:grid-cols-12">
+    <article class="reveal flex flex-col justify-between gap-10 rounded-[2rem] bg-petrole p-7 text-brume md:col-span-7 md:p-10">
+      <div><h3 class="text-3xl md:text-5xl">Codyz AI</h3><p class="mt-5 max-w-[52ch] text-xl leading-snug">Une description devient un site web, sous les yeux de l'utilisateur. Il choisit son modèle d'IA, modifie le résultat et le publie en un clic. Référencement, abonnements et paiements sont intégrés.</p><p class="mt-4 max-w-[52ch] text-lg">Conçu et développé seul, commercialisé depuis avril 2025, avec ses premiers abonnés payants.</p></div>
+      <div><p class="text-menthe">React, TypeScript, Node.js, MongoDB, WebSocket, AWS, Stripe, API d'OpenAI, d'Anthropic, de Google et de xAI</p><a class="cta mt-6 bg-safran text-encre hover:bg-brume" href="https://codyzai.com/" target="_blank" rel="noopener">Ouvrir Codyz AI</a></div>
+    </article>
+    <article class="reveal flex flex-col justify-between gap-10 rounded-[2rem] bg-menthe p-7 md:col-span-5 md:p-10">
+      <div><h3 class="text-3xl">Un socle commun pour toutes les applications</h3><p class="mt-5 text-lg leading-relaxed">Interface, connexion Microsoft, droits, tests, déploiement, documentation et règles pour les agents. Cinq applications le partagent, et une amélioration profite à toutes les autres.</p></div>
+      <p>React, TypeScript, Node.js, PostgreSQL, Docker, Terraform, GitHub Actions, Azure</p>
+    </article>
+    <article class="reveal rounded-[2rem] bg-ciel p-7 md:col-span-4 md:p-10">
+      <h3 class="text-3xl">Des agents IA au service des métiers</h3><p class="mt-5 text-lg leading-relaxed">Je contribue à l'assistant IA interne de Ceva et j'ouvre les applications métier aux agents, avec les droits de chaque collaborateur et sous son contrôle.</p><p class="mt-4 text-lg leading-relaxed">J'ai aussi conçu deux prototypes de plateforme d'agents hébergée en interne.</p><p class="mt-8">MCP, LibreChat, Kubernetes, Temporal, Redis, Terraform</p>
+    </article>
+    <article class="reveal rounded-[2rem] bg-encre p-7 text-brume md:col-span-8 md:p-10">
+      <h3 class="text-3xl">Cinq applications métier sur mesure</h3><p class="mt-3 text-lg">Elles remplacent Excel et des outils vieillissants.</p>
+      <dl class="mt-7 grid gap-x-10 text-lg md:grid-cols-2">
+        <div class="border-t-2 border-brume/20 py-4"><dt class="font-bold text-safran">Suivi des temps</dt><dd>Une saisie mensuelle rapide, utilisée par l'ensemble de l'IT.</dd></div>
+        <div class="border-t-2 border-brume/20 py-4"><dt class="font-bold text-safran">Gestion d'événements</dt><dd>De la demande à l'approbation, avec décision depuis Outlook.</dd></div>
+        <div class="border-t-2 border-brume/20 py-4"><dt class="font-bold text-safran">Tableaux de bord connectés</dt><dd>Un portail multilingue pour les données des équipements d'élevage.</dd></div>
+        <div class="border-t-2 border-brume/20 py-4"><dt class="font-bold text-safran">Gestion des investissements</dt><dd>Les demandes du groupe et leurs circuits d'approbation.</dd></div>
+        <div class="border-t-2 border-brume/20 py-4 md:col-span-2"><dt class="font-bold text-safran">Pilotage budgétaire</dt><dd>Budget, dépenses et prévisions dans un espace collaboratif en temps réel.</dd></div>
+      </dl><p class="mt-3 text-menthe">React, TypeScript, Node.js, Express, Prisma, PostgreSQL, BigQuery, Microsoft Graph, Docker, Azure</p>
+    </article>
+  </div>
+</section>
+
+<section id="c-competences" class="bg-petrole text-brume">
+<style>
+#c-competences summary{list-style:none;cursor:pointer;transition:color .25s,transform .5s var(--e)}#c-competences summary::-webkit-details-marker{display:none}
+#c-competences summary:hover{color:#FFB92E;transform:translateX(10px)}#c-competences summary i{transition:transform .5s var(--e)}#c-competences details[open] summary i{transform:rotate(45deg)}
+#c-competences details[open]>div{animation:c-ouvre .7s var(--e)}@keyframes c-ouvre{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+  <div class="mx-auto max-w-[1500px] px-5 py-20 md:px-10 md:py-32">
+    <h2 class="reveal">Compétences</h2>
+    <div class="mt-12 text-lg">
+      <details open="" class="border-t-2 border-brume/25"><summary class="flex items-center justify-between py-6"><h3 class="text-2xl md:text-4xl">Agentic engineering</h3><i class="fa-solid fa-plus text-2xl" aria-hidden="true"></i></summary><div class="pb-10">
+        <ul class="grid gap-x-10 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
+          <li><b class="text-safran">Orchestration multi-agents.</b> Un superviseur découpe le travail et contrôle chaque étape.</li><li><b class="text-safran">Context engineering.</b> La bonne information au bon moment, même sur de très grandes bases de code.</li><li><b class="text-safran">Prompt engineering.</b> Contexte, objectif, exemples, contraintes et résultat attendu.</li><li><b class="text-safran">Développement par les spécifications.</b> Les échanges avec les métiers deviennent un document de référence.</li><li><b class="text-safran">Rétro-spécification.</b> J'extrais les règles métier d'un ancien outil pour le reconstruire.</li><li><b class="text-safran">Encadrement des agents.</b> Règles de code, consignes, contrôles et compétences spécialisées.</li><li><b class="text-safran">Contrôle qualité.</b> Tests, relectures par des agents indépendants et validation humaine.</li><li><b class="text-safran">Serveurs MCP.</b> Des applications utilisables par des agents, avec les droits exacts de chacun.</li><li><b class="text-safran">Modèles dans des produits.</b> OpenAI, Anthropic, Google et xAI dans un même SaaS, en temps réel.</li><li><b class="text-safran">Sécurité des agents.</b> Validation des actions, isolation du code, injection de prompt, traçabilité.</li><li><b class="text-safran">Évaluation de modèles.</b> Exactitude, rapidité et respect des consignes, y compris en local.</li><li><b class="text-safran">Choix des modèles.</b> Selon la difficulté de la tâche et son coût.</li><li><b class="text-safran">Formation.</b> J'aide les équipes à devenir autonomes.</li>
+        </ul><p class="mt-8 text-menthe">Claude Code, Codex, MCP, LibreChat, LangChain, Temporal, LM Studio, API d'OpenAI, d'Anthropic, de Google et de xAI</p></div></details>
+      <details class="border-t-2 border-brume/25"><summary class="flex items-center justify-between py-6"><h3 class="text-2xl md:text-4xl">Développement full stack</h3><i class="fa-solid fa-plus text-2xl" aria-hidden="true"></i></summary><div class="grid gap-6 pb-10 md:grid-cols-2"><p><b class="text-safran">Front-end.</b> React, TypeScript, Vite, Tailwind CSS, Recharts, i18n, accessibilité, interfaces mobiles</p><p><b class="text-safran">Back-end.</b> Node.js, Express, TypeScript, API REST, WebSocket, Prisma, Zod</p><p><b class="text-safran">Temps réel.</b> Édition à plusieurs, synchronisation, diffusion en continu</p><p><b class="text-safran">Paiement.</b> Stripe, abonnements et achats uniques</p><p><b class="text-safran">Intégrations.</b> Microsoft Graph, Outlook, Jira, Confluence, Smartsheet</p><p><b class="text-safran">Également en projet.</b> Python, Next.js, NestJS, FastAPI, .NET</p></div></details>
+      <details class="border-t-2 border-brume/25"><summary class="flex items-center justify-between py-6"><h3 class="text-2xl md:text-4xl">Données</h3><i class="fa-solid fa-plus text-2xl" aria-hidden="true"></i></summary><div class="grid gap-6 pb-10 md:grid-cols-3"><p><b class="text-safran">Bases.</b> PostgreSQL, MongoDB, SQL, BigQuery, ClickHouse, DuckDB, Redis</p><p><b class="text-safran">Ingénierie.</b> dbt, Parquet, architecture médaillon, modélisation en étoile, qualité, pseudonymisation</p><p><b class="text-safran">Visualisation.</b> Recharts, Metabase, Streamlit, analyse de rapports Power BI</p></div></details>
+      <details class="border-t-2 border-brume/25"><summary class="flex items-center justify-between gap-4 py-6"><h3 class="text-2xl md:text-4xl">Cloud, infrastructure et livraison</h3><i class="fa-solid fa-plus text-2xl" aria-hidden="true"></i></summary><div class="grid gap-6 pb-10 md:grid-cols-2"><p><b class="text-safran">Azure.</b> Web Apps, Container Registry, PostgreSQL, Key Vault, Storage, Entra ID</p><p><b class="text-safran">Autres plateformes.</b> AWS, Cloudflare, Render, Neon</p><p><b class="text-safran">Infrastructure.</b> Docker, Terraform, nginx, Kubernetes, Helm</p><p><b class="text-safran">Livraison.</b> GitHub Actions, Gitflow, environnements de développement, de validation et de production</p><p><b class="text-safran">Exploitation.</b> Sondes de santé, supervision, migrations, documentation automatique</p></div></details>
+      <details class="border-t-2 border-brume/25"><summary class="flex items-center justify-between py-6"><h3 class="text-2xl md:text-4xl">Qualité et sécurité</h3><i class="fa-solid fa-plus text-2xl" aria-hidden="true"></i></summary><div class="grid gap-6 pb-10 md:grid-cols-2"><p><b class="text-safran">Tests.</b> Vitest, Playwright, unitaires, d'intégration, de bout en bout et de charge</p><p><b class="text-safran">Authentification.</b> Microsoft Entra ID, SAML, OAuth</p><p><b class="text-safran">Protection des données.</b> Gestion des droits, journaux d'audit, OpenFGA, Cedar</p><p><b class="text-safran">DevSecOps.</b> Analyses de sécurité dans la chaîne de livraison</p></div></details>
+      <details class="border-t-2 border-brume/25"><summary class="flex items-center justify-between py-6"><h3 class="text-2xl md:text-4xl">Low-code</h3><i class="fa-solid fa-plus text-2xl" aria-hidden="true"></i></summary><div class="pb-10"><p>Power Apps, Power Automate, Power Fx, SharePoint. Administration et gouvernance de la Power Platform (CoE).</p></div></details>
+      <details class="border-y-2 border-brume/25"><summary class="flex items-center justify-between gap-4 py-6"><h3 class="text-2xl md:text-4xl">Conception et gestion de projet</h3><i class="fa-solid fa-plus text-2xl" aria-hidden="true"></i></summary><div class="pb-10"><p class="max-w-[70ch]">Ateliers, recueil du besoin et spécifications. Architecture logicielle et modélisation de données. Expérience utilisateur, ergonomie et prototypage. Méthodes agiles, Scrum et Jira. Création, lancement et commercialisation d'un SaaS.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section id="c-experience" class="mx-auto max-w-[1500px] px-5 py-20 md:px-10 md:py-32">
+  <h2 class="reveal">Expérience</h2>
+  <div class="mt-14 grid gap-x-16 gap-y-14 text-lg leading-relaxed lg:grid-cols-[1.5fr_1fr]">
+    <article class="reveal"><h3 class="text-3xl md:text-4xl">Ceva Santé Animale</h3><p class="mt-2 font-semibold text-brique">Ingénieur full stack IA en alternance, depuis août 2025</p><p class="mt-5">Multinationale de la santé animale présente dans près de 50 pays. Je travaille au siège, dans l'équipe IT qui développe les applications sur mesure.</p>
+      <ul class="mt-5"><li class="border-t-2 border-encre/15 py-3">Projets de bout en bout pour la finance, l'IT, l'événementiel et l'élevage connecté</li><li class="border-t-2 border-encre/15 py-3">Création du socle commun des applications</li><li class="border-t-2 border-encre/15 py-3">Infrastructure Azure et livraison automatisée, avec un tech lead senior</li><li class="border-t-2 border-encre/15 py-3">Adoption des agents IA et méthodes de l'équipe</li><li class="border-t-2 border-encre/15 py-3">Applications Power Platform et gouvernance de la plateforme</li></ul></article>
+    <article class="reveal rounded-[2rem] bg-safran p-7 md:p-10 lg:mt-24"><h3 class="text-3xl">Formateur et référent en agentic engineering</h3><p class="mt-5">J'ai animé plusieurs formations chez Ceva, d'une heure à la journée complète, et conçu leurs supports. Je co-anime des démonstrations avec les équipes IT du groupe dans le monde, y compris en anglais.</p><p class="mt-4">Au quotidien, j'accompagne des collègues, des alternants et un consultant jusqu'à leur autonomie.</p></article>
+    <article class="reveal"><h3 class="text-3xl">Codyz AI</h3><p class="mt-2 font-semibold text-brique">Fondateur et développeur, depuis janvier 2024</p><p class="mt-4">Produit, architecture, design, paiements et relation avec les premiers abonnés, menés seul.</p></article>
+    <article class="reveal"><h3 class="text-3xl">Codyz Agency</h3><p class="mt-2 font-semibold text-brique">Fondateur, depuis 2026</p><p class="mt-4">Des applications sur mesure. L'agence est née de mon parcours étudiant-entrepreneur, avec l'accompagnement d'Unitec.</p><a class="lien mt-4 inline-block font-bold" href="https://codyzai.com/agency" target="_blank" rel="noopener">Voir l'agence</a></article>
+  </div>
+</section>
+
+<section id="c-parcours" class="bg-ciel">
+<style>#c-parcours .an{font-weight:900;font-stretch:130%;letter-spacing:-.06em;line-height:.8;font-size:clamp(4rem,13vw,13rem)}
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){#c-parcours .an{animation:c-glisse linear both;animation-timeline:view();animation-range:entry 0% cover 45%}}}@keyframes c-glisse{from{transform:translateX(-12%);opacity:.2}to{transform:none;opacity:1}}</style>
+  <div class="mx-auto max-w-[1500px] px-5 py-20 md:px-10 md:py-32">
+    <h2 class="reveal">Mon parcours</h2>
+    <ol class="mt-16 grid gap-16 md:gap-24">
+      <li class="grid items-end gap-6 md:grid-cols-[1.25fr_1fr] md:gap-14"><p class="an dis">2023</p><div class="text-lg leading-relaxed"><h3 class="mb-3 text-3xl">Le déclic</h3><p>L'IA générative me permet de créer des logiciels. J'apprends en construisant, en cherchant à comprendre ce qui se passe derrière le code. La même année, je me lance dans l'entrepreneuriat.</p></div></li>
+      <li class="grid items-end gap-6 md:grid-cols-[1.25fr_1fr] md:gap-14"><p class="an dis">2024</p><div class="text-lg leading-relaxed"><h3 class="mb-3 text-3xl">Un premier SaaS</h3><p>Plus d'un an à plein temps sur Codyz AI, de l'interface au paiement en ligne. Le produit sort en avril 2025 et trouve ses premiers clients payants.</p></div></li>
+      <li class="grid items-end gap-6 md:grid-cols-[1.25fr_1fr] md:gap-14"><p class="an dis">2025</p><div class="text-lg leading-relaxed"><h3 class="mb-3 text-3xl">L'entreprise</h3><p>L'EFREI m'admet directement en Master 1 sur dossier. Au même moment, je rejoins Ceva Santé Animale.</p></div></li>
+      <li class="grid items-end gap-6 md:grid-cols-[1.25fr_1fr] md:gap-14"><p class="an dis">2026</p><div class="text-lg leading-relaxed"><h3 class="mb-3 text-3xl">L'agentic engineering à grande échelle</h3><p>Un socle commun pour cinq applications, des outils ouverts aux agents IA, des collaborateurs formés et le lancement de Codyz Agency.</p></div></li>
+    </ol>
+    <p class="reveal mt-20 max-w-[34ch] text-2xl font-semibold leading-snug md:ml-auto md:text-4xl">La suite : des produits plus ambitieux, plus de responsabilités sur l'architecture et des entreprises à accompagner vers une pratique durable.</p>
+  </div>
+</section>
+
+<section id="c-forces" class="mx-auto grid max-w-[1500px] gap-12 px-5 py-20 md:px-10 md:py-32 lg:grid-cols-[1fr_1.6fr]">
+  <div class="lg:sticky lg:top-28 lg:self-start"><h2 class="reveal !text-[clamp(2.3rem,4.6vw,4.6rem)]">Points forts</h2><p class="reveal mt-7 max-w-[44ch] text-lg leading-relaxed">Rigueur technique, esprit analytique, résolution de problèmes, organisation, motivation, veille technologique, pédagogie, polyvalence, capacité d'adaptation, esprit critique, sens du détail, force de proposition, travail en équipe, sens des responsabilités.</p></div>
+  <ul class="text-xl leading-snug">
+    <li class="reveal border-t-2 border-encre/15 py-6"><h3 class="mb-2 text-2xl">Une vision complète</h3>D'un atelier métier à une question d'architecture, d'interface ou d'infrastructure, en gardant la cohérence de l'ensemble.</li>
+    <li class="reveal border-t-2 border-encre/15 py-6"><h3 class="mb-2 text-2xl">Le sens du produit</h3>Je me mets à la place des utilisateurs et je soigne les détails du quotidien.</li>
+    <li class="reveal border-t-2 border-encre/15 py-6"><h3 class="mb-2 text-2xl">La rapidité avec méthode</h3>Le temps gagné avec les agents va à la conception, aux tests et à la qualité.</li>
+    <li class="reveal border-t-2 border-encre/15 py-6"><h3 class="mb-2 text-2xl">L'autonomie</h3>Un SaaS lancé seul et des applications d'entreprise menées du premier atelier à la production.</li>
+    <li class="reveal border-t-2 border-encre/15 py-6"><h3 class="mb-2 text-2xl">La transmission</h3>Je forme des développeurs et des non-développeurs, jusqu'à leur autonomie.</li>
+    <li class="reveal border-t-2 border-encre/15 py-6"><h3 class="mb-2 text-2xl">La persévérance</h3>Plus d'un an à plein temps sur mon premier produit, jusqu'à sa commercialisation.</li>
+    <li class="reveal border-y-2 border-encre/15 py-6"><h3 class="mb-2 text-2xl">La curiosité</h3>Je suis l'IA générative depuis ses débuts et je teste en continu modèles, outils et méthodes.</li>
+  </ul>
+</section>
+
+<section id="c-apport" class="grid md:grid-cols-2">
+  <div class="bg-menthe px-5 py-16 md:px-10 md:py-28 lg:px-16"><h2 class="reveal !text-[clamp(2rem,3.9vw,4rem)]">Vous recrutez</h2><p class="reveal mt-8 max-w-[34ch] text-2xl leading-snug">Un ingénieur full stack IA capable de porter un projet de bout en bout, de structurer les pratiques d'une équipe et de l'aider à travailler avec l'IA.</p></div>
+  <div class="bg-encre px-5 py-16 text-brume md:px-10 md:py-28 lg:px-16"><h2 class="reveal !text-[clamp(2rem,3.9vw,4rem)] text-safran">Vous avez un projet</h2><ul class="reveal mt-8 text-xl leading-snug"><li class="border-t-2 border-brume/20 py-4">Applications métier et SaaS sur mesure</li><li class="border-t-2 border-brume/20 py-4">Remplacement de fichiers Excel ou d'outils low-code trop limités</li><li class="border-t-2 border-brume/20 py-4">Reprise d'un prototype jusqu'à la production</li><li class="border-t-2 border-brume/20 py-4">Agents IA dans des outils existants</li><li class="border-t-2 border-brume/20 py-4">Formation des équipes au développement avec des agents IA</li></ul></div>
+</section>
+
+<section id="c-formation" class="mx-auto grid max-w-[1500px] gap-14 px-5 py-20 md:grid-cols-12 md:px-10 md:py-32">
+<style>#c-formation .jl{height:12px;border-radius:9px;background:#0E2B3018;overflow:hidden}#c-formation .jl i{display:block;height:100%;border-radius:9px;background:#E8482C}</style>
+  <div class="md:col-span-7"><h2 class="reveal !text-[clamp(2.3rem,4.6vw,4.6rem)]">Formation</h2>
+    <div class="reveal mt-10 text-lg leading-relaxed"><h3 class="text-2xl">Master Dev Manager Full Stack, EFREI Bordeaux</h3><p class="mt-1 font-semibold text-brique">2025 à 2027, en alternance</p><p class="mt-3">Master 2 en cours : data, machine learning, DevOps, algorithmie et spécifications techniques. Master 1 validé avec 17,32/20 de moyenne, après une admission directe sur dossier.</p></div>
+    <div class="reveal mt-9 text-lg leading-relaxed"><h3 class="text-2xl">Parcours étudiant-entrepreneur, EFREI</h3><p class="mt-3">Accompagnement mensuel par Unitec et atelier d'entrepreneuriat sur le campus de Paris.</p></div></div>
+  <div class="text-lg md:col-span-4 md:col-start-9"><h3 class="reveal text-2xl">Langues</h3>
+    <div class="reveal mt-6"><p class="mb-2 flex justify-between"><b>Français</b><span>10/10</span></p><div class="jl"><i style="width:100%"></i></div></div>
+    <div class="reveal mt-5"><p class="mb-2 flex justify-between"><b>Anglais</b><span>7/10</span></p><div class="jl"><i style="width:70%"></i></div><p class="mt-2 text-base">Pratiqué devant des équipes internationales</p></div>
+    <div class="reveal mt-5"><p class="mb-2 flex justify-between"><b>Espagnol</b><span>4/10</span></p><div class="jl"><i style="width:40%"></i></div></div>
+    <h3 class="reveal mt-12 text-2xl">Centres d'intérêt</h3><p class="reveal mt-4 leading-relaxed">Intelligence artificielle et développement, business et entrepreneuriat, histoire, cyclisme, randonnée, voyages.</p></div>
+</section>
+
+<footer id="c-contact" class="bg-vermillon text-encre">
+  <div class="mx-auto max-w-[1500px] px-5 pb-8 pt-20 md:px-10 md:pt-32">
+    <h2 class="reveal !text-[clamp(3rem,11vw,11rem)]">Parlons de votre projet</h2>
+    <a class="lien reveal mt-12 inline-block break-all pb-1 text-xl font-bold md:text-4xl" href="mailto:Louis.scarfonepro@gmail.com">Louis.scarfonepro@gmail.com</a>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a class="cta bg-encre text-brume hover:bg-petrole" href="https://www.linkedin.com/in/louis-scarfone-a3b636263/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin" aria-hidden="true"></i>LinkedIn</a>
+      <a class="cta bg-encre text-brume hover:bg-petrole" href="https://github.com/RaptorZ99" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub</a>
+      <a class="cta bg-encre text-brume hover:bg-petrole" href="https://codyzai.com/" target="_blank" rel="noopener">Codyz AI</a>
+      <a class="cta bg-encre text-brume hover:bg-petrole" href="https://codyzai.com/agency" target="_blank" rel="noopener">Codyz Agency</a>
+      <button type="button" data-vers="jeu" class="cta bg-safran text-encre hover:bg-brume"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>Explorer l'île</button>
+    </div>
+    <div class="mt-20 flex flex-wrap justify-between gap-3 border-t-2 border-encre/30 pt-6 font-semibold"><p>Louis Scarfone, 2026</p><a class="lien" href="https://codyzai.com/" target="_blank" rel="noopener">Généré avec Codyz AI</a></div>
+  </div>
+</footer>
+</main>
+</body>
+</html>
